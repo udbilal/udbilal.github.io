@@ -221,7 +221,7 @@
       fragDesktop.appendChild(tr);
 
       const card = document.createElement('div');
-      card.className = 'bg-white rounded-xl border border-gray-200 px-4 py-3 flex items-center justify-between gap-3 shadow-sm';
+      card.className = 'bg-white rounded-xl border border-gray-200 px-4 py-3 flex items-start justify-between gap-3 shadow-sm';
       card.innerHTML = `
         <div class="min-w-0 flex-1">
           <div class="font-semibold text-gray-800 text-sm truncate">${esc(item.nama)}</div>
@@ -241,7 +241,7 @@
           </div>
         </div>
         <div class="shrink-0">
-          <button type="button" data-ub-menu="1" data-id="${esc(item.id)}" aria-label="Menu aksi" aria-haspopup="menu" aria-expanded="false" class="p-2.5 -mr-1 rounded-lg text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition">
+          <button type="button" data-ub-menu="1" data-id="${esc(item.id)}" aria-label="Menu aksi" aria-haspopup="menu" aria-expanded="false" class="p-2 -mr-1.5 -mt-1 rounded-lg text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition">
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
           </button>
         </div>
