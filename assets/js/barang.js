@@ -20,16 +20,21 @@
   const btnLogoutDesktop = document.getElementById('btn-logout-desktop');
   const btnLogoutMobile = document.getElementById('btn-logout-mobile');
 
+  // Tombol pemicu pop-up Tambah Barang
+  const btnOpenAdd = document.getElementById('btn-open-add');
+  const fabTambah = document.getElementById('fab-tambah');
+
+  // Modal Pop-up Tambah Barang
+  const addModal = document.getElementById('add-modal');
   const formBarang = document.getElementById('form-barang');
   const inputNama = document.getElementById('input-nama');
   const inputModal = document.getElementById('input-modal');
   const inputJual = document.getElementById('input-jual');
   const btnSubmitBarang = document.getElementById('btn-submit-barang');
-  const formWrapper = document.getElementById('form-wrapper');
-  const toggleFormBtn = document.getElementById('toggle-form-btn');
-  const toggleFormIcon = document.getElementById('toggle-form-icon');
-  const fabTambah = document.getElementById('fab-tambah');
+  const btnCloseAdd = document.getElementById('btn-close-add');
+  const btnCancelAdd = document.getElementById('btn-cancel-add');
 
+  // Modal Pop-up Edit Barang
   const editModal = document.getElementById('edit-modal');
   const formEdit = document.getElementById('form-edit');
   const editNama = document.getElementById('edit-nama');
@@ -48,7 +53,6 @@
   const totalCountBadge = document.getElementById('total-count');
   const toastEl = document.getElementById('toast');
 
-  // Penanda batas bawah untuk Infinite Scroll
   const sentinel = document.createElement('div');
   sentinel.id = 'scroll-sentinel';
   sentinel.className = 'py-3 text-center text-xs text-gray-400';
@@ -79,20 +83,24 @@
     toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
   }
 
-  function setFormMobileOpen(open) {
-    if (window.innerWidth >= 768) {
-      formWrapper.classList.remove('hidden');
-      return;
-    }
-    if (open) {
-      formWrapper.classList.remove('hidden');
-      toggleFormIcon.textContent = 'Sembunyikan';
-      inputNama.focus();
-    } else {
-      formWrapper.classList.add('hidden');
-      toggleFormIcon.textContent = 'Tampilkan';
-    }
+  function openAddModal() {
+    formBarang.reset();
+    addModal.classList.remove('hidden');
+    setTimeout(() => inputNama.focus(), 50);
   }
+
+  function closeAddModal() {
+    addModal.classList.add('hidden');
+    formBarang.reset();
+  }
+
+  if (btnOpenAdd) btnOpenAdd.addEventListener('click', openAddModal);
+  if (fabTambah) fabTambah.addEventListener('click', openAddModal);
+  btnCloseAdd.addEventListener('click', closeAddModal);
+  btnCancelAdd.addEventListener('click', closeAddModal);
+  addModal.addEventListener('click', (e) => {
+    if (e.target === addModal) closeAddModal();
+  });
 
   function openEditModal(item) {
     editId = item.id;
@@ -269,7 +277,6 @@
     appendNextBatch();
   }
 
-  // Observer otomatis saat scroll mendekati bawah
   const observer = new IntersectionObserver((entries) => {
     if (entries[0].isIntersecting && renderedCount < filteredList.length) {
       appendNextBatch();
@@ -307,6 +314,7 @@
     }
 
     btnSubmitBarang.disabled = true;
+    btnSubmitBarang.textContent = 'Menyimpan...';
     const idBaru = 'BRG-' + Date.now();
 
     const [resPub, resPriv] = await Promise.all([
@@ -315,15 +323,15 @@
     ]);
 
     btnSubmitBarang.disabled = false;
+    btnSubmitBarang.textContent = '+ Tambah';
 
     if (resPub.error || resPriv.error) {
       showToast('Gagal menambah barang.', 'error');
       return;
     }
 
+    closeAddModal();
     showToast('Barang ditambahkan.');
-    formBarang.reset();
-    if (window.innerWidth < 768) setFormMobileOpen(false);
     await muatBarang();
   });
 
@@ -386,14 +394,6 @@
   searchDesktop.addEventListener('input', (e) => syncSearch(e.target.value));
   searchMobile.addEventListener('input', (e) => syncSearch(e.target.value));
   clearSearchMobile.addEventListener('click', () => syncSearch(''));
-
-  toggleFormBtn.addEventListener('click', () => {
-    setFormMobileOpen(formWrapper.classList.contains('hidden'));
-  });
-  fabTambah.addEventListener('click', () => {
-    setFormMobileOpen(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
 
   cekSesi();
 })();

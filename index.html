@@ -99,44 +99,8 @@
 
       <main class="p-4 md:p-6 space-y-4 pb-24 md:pb-6 max-w-5xl w-full mx-auto">
         <div class="hidden md:block">
-          <h2 class="text-xl font-bold text-emerald-900">Input Barang</h2>
-          <p class="text-xs text-gray-500">Catat nama barang, harga modal, dan harga jual</p>
-        </div>
-
-        <button id="toggle-form-btn" type="button"
-          class="md:hidden w-full bg-white border border-emerald-200 rounded-xl px-4 py-3 flex items-center justify-between shadow-sm">
-          <span class="font-semibold text-sm text-emerald-800">+ Tambah Barang Baru</span>
-          <span id="toggle-form-icon" class="text-xs font-medium text-emerald-600">Tampilkan</span>
-        </button>
-
-        <div id="form-wrapper" class="hidden md:block bg-white rounded-2xl border border-gray-200 p-4 md:p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <h3 id="form-title" class="text-sm font-bold text-gray-800">Tambah Barang Baru</h3>
-            <button id="btn-batal-edit" type="button" class="hidden text-xs font-medium text-gray-500 hover:text-gray-800">Batal Edit</button>
-          </div>
-          <form id="form-barang" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-            <div class="md:col-span-5">
-              <label class="block text-xs font-medium text-gray-600 mb-1">Nama Barang</label>
-              <input id="input-nama" type="text" required placeholder="Contoh: Beras Cap Ayam 5kg"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div class="md:col-span-3">
-              <label class="block text-xs font-medium text-gray-600 mb-1">Harga Modal</label>
-              <input id="input-modal" type="number" min="0" required placeholder="75000"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div class="md:col-span-2">
-              <label class="block text-xs font-medium text-gray-600 mb-1">Harga Jual</label>
-              <input id="input-jual" type="number" min="0" required placeholder="78000"
-                class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-            <div class="md:col-span-2">
-              <button id="btn-submit-barang" type="submit"
-                class="w-full py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-                + Tambah
-              </button>
-            </div>
-          </form>
+          <div class="flex items-center justify-between"><div><h2 class="text-xl font-bold text-emerald-900">Daftar Barang</h2>
+          <p class="text-xs text-gray-500">Catat nama barang, harga modal, dan harga jual</p></div><button id="btn-open-add" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">+ Tambah Barang</button></div>
         </div>
 
         <div class="md:hidden relative">
@@ -197,6 +161,44 @@
   </div>
 
   
+  
+  <!-- MODAL POP-UP TAMBAH BARANG -->
+  <div id="add-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden fade-in">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-gray-800">Tambah Barang Baru</h3>
+        <button id="btn-close-add" type="button" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+      </div>
+      <form id="form-barang" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Nama Barang</label>
+          <input id="input-nama" type="text" required placeholder="Contoh: Beras Cap Ayam 5kg"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Harga Modal</label>
+          <input id="input-modal" type="number" min="0" required placeholder="75000"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Harga Jual</label>
+          <input id="input-jual" type="number" min="0" required placeholder="78000"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="btn-cancel-add" type="button"
+            class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold transition">
+            Batal
+          </button>
+          <button id="btn-submit-barang" type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+            + Tambah
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL POP-UP EDIT BARANG -->
   <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden fade-in">
@@ -237,6 +239,6 @@
   <div id="toast" class="hidden"></div>
 
   <script src="assets/js/config.js?v=2"></script>
-  <script src="assets/js/barang.js?v=4"></script>
+  <script src="assets/js/barang.js?v=5"></script>
 </body>
 </html>
