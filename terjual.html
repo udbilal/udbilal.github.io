@@ -385,6 +385,7 @@
   </style>
 
   
+  
   <style id="ub-desktop-header-fix">
     @media (min-width: 768px) {
       .hero, .header, .note-header, .topbar, header,
@@ -398,21 +399,21 @@
         margin-bottom: 10px !important;
         color: #064e3b !important;
         display: flex !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 12px !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
       }
       .hero h1, .header h1, .note-header h1, .topbar h1, header h1,
       [class*="header"] h1, [class*="hero"] h1 {
         color: #064e3b !important;
         font-size: 20px !important;
         margin: 0 !important;
+        order: 1 !important;
       }
       .note-header .badge-toko, .badge-toko, .btn-back {
         display: none !important;
       }
-      /* Rapikan jarak konten utama supaya sejajar rapi dengan sidebar */
       .wrap {
         max-width: 1100px !important;
         padding: 16px 24px !important;
