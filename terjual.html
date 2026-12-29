@@ -231,6 +231,41 @@
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#f8f9fa">
 <link rel="apple-touch-icon" href="/icon-192.png">
+
+  <!-- THEME WARNA UD. BILAL (Sama dengan dashboard.html) -->
+  <style id="ub-theme-sync">
+    :root {
+      --ub-green-dark: #065f46;
+      --ub-green: #059669;
+      --ub-green-light: #ecfdf5;
+    }
+    body {
+      background-color: #f4f7f5 !important;
+      color: #1f2937;
+    }
+    /* Header / Navbar atas */
+    header, .header, .navbar, .topbar {
+      background: linear-gradient(135deg, #065f46 0%, #059669 60%, #10b981 100%) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+    }
+    /* Tombol utama */
+    button[type="submit"], .btn-primary, .btn-save, .btn-add {
+      background-color: #059669 !important;
+      border-color: #059669 !important;
+      color: #ffffff !important;
+    }
+    button[type="submit"]:hover, .btn-primary:hover, .btn-save:hover, .btn-add:hover {
+      background-color: #047857 !important;
+      border-color: #047857 !important;
+    }
+    /* Fokus input */
+    input:focus, select:focus, textarea:focus {
+      border-color: #059669 !important;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25) !important;
+      outline: none !important;
+    }
+  </style>
 </head>
 <body>
 
