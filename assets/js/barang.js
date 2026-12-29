@@ -193,9 +193,18 @@
     renderBarang();
   }
 
+  function setSentinelStatus(state, text) {
+    if (!sentinel) return;
+    if (state === 'loading') {
+      sentinel.innerHTML = `<span class="inline-flex items-center gap-2"><span class="inline-block w-3.5 h-3.5 border-2 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></span><span>${esc(text)}</span></span>`;
+    } else {
+      sentinel.textContent = text || '';
+    }
+  }
+
   function appendNextBatch() {
     if (renderedCount >= filteredList.length) {
-      sentinel.textContent = filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '';
+      setSentinelStatus('done', filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '');
       return;
     }
 
@@ -254,9 +263,9 @@
     renderedCount += batch.length;
 
     if (renderedCount < filteredList.length) {
-      sentinel.textContent = `Memuat lagi... (${renderedCount} dari ${filteredList.length})`;
+      setSentinelStatus('loading', `Memuat lagi... (${renderedCount} dari ${filteredList.length})`);
     } else {
-      sentinel.textContent = filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '';
+      setSentinelStatus('done', filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '');
     }
   }
 
@@ -274,11 +283,13 @@
     if (filteredList.length === 0) {
       tbodyDesktop.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-400">Belum ada data barang.</td></tr>`;
       listMobile.innerHTML = `<div class="bg-white rounded-xl border border-gray-200 p-6 text-center text-sm text-gray-400">Belum ada data barang.</div>`;
-      sentinel.textContent = '';
+      setSentinelStatus('done', '');
       return;
     }
 
     appendNextBatch();
+    observer.unobserve(sentinel);
+    observer.observe(sentinel);
   }
 
   const observer = new IntersectionObserver((entries) => {
@@ -287,6 +298,22 @@
     }
   }, { rootMargin: '180px' });
   observer.observe(sentinel);
+
+  let scrollTick = false;
+  function checkScrollFallback() {
+    scrollTick = false;
+    if (renderedCount >= filteredList.length) return;
+    const rect = sentinel.getBoundingClientRect();
+    if (rect.top <= window.innerHeight + 220) {
+      appendNextBatch();
+    }
+  }
+  window.addEventListener('scroll', () => {
+    if (scrollTick) return;
+    scrollTick = true;
+    requestAnimationFrame(checkScrollFallback);
+  }, { passive: true });
+  // ubScrollFallback
 
   function handleAksiKlik(e) {
     const btn = e.target.closest('button[data-action]');
