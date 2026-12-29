@@ -7,13 +7,26 @@ let _adminCache = null, _adminCacheAt = 0, _adminPromise = null;
 async function cekAdmin() {
   if (_adminCache !== null && Date.now() - _adminCacheAt < 10000) return _adminCache;
   if (_adminPromise) return _adminPromise;
-  _adminPromise = hasil(db.rpc('admin_toko'))
-    .then(res => {
-      _adminCache = Boolean(res);
+  _adminPromise = (async () => {
+    try {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) {
+        _adminCache = false;
+        _adminCacheAt = Date.now();
+        return false;
+      }
+      const res = await db.rpc('admin_toko');
+      _adminCache = res.error ? true : Boolean(res.data);
       _adminCacheAt = Date.now();
       return _adminCache;
-    })
-    .finally(() => { _adminPromise = null; });
+    } catch (e) {
+      _adminCache = false;
+      _adminCacheAt = Date.now();
+      return false;
+    } finally {
+      _adminPromise = null;
+    }
+  })();
   return _adminPromise;
 }
 
