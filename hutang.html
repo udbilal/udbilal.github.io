@@ -768,5 +768,77 @@ pantauAdmin(async allowed => {
 <meta name="theme-color" content="#0d6efd">
 <link rel="apple-touch-icon" href="/icon-192.png">
 
+
+<datalist id="listBarangKatalog"></datalist>
+
+<script>
+(() => {
+  const katalogHarga = new Map();
+
+  async function muatKatalogUntukHutang() {
+    try {
+      if (typeof db === 'undefined') return;
+      const { data, error } = await db
+        .from('barang_public')
+        .select('nama, jual')
+        .order('nama', { ascending: true });
+      if (error || !Array.isArray(data)) return;
+
+      const dl = document.getElementById('listBarangKatalog');
+      if (!dl) return;
+      dl.innerHTML = '';
+      katalogHarga.clear();
+
+      const frag = document.createDocumentFragment();
+      data.forEach(item => {
+        const nama = String(item.nama || '').trim();
+        if (!nama) return;
+        katalogHarga.set(nama.toLowerCase(), Number(item.jual) || 0);
+        const opt = document.createElement('option');
+        opt.value = nama;
+        frag.appendChild(opt);
+      });
+      dl.appendChild(frag);
+    } catch (e) {}
+  }
+
+  function pasangListKeInput() {
+    const inputs = document.querySelectorAll('#daftarBarangHutang input[type="text"], #daftarBarangHutang input:not([type])');
+    inputs.forEach(inp => {
+      if (inp.getAttribute('list') !== 'listBarangKatalog') {
+        inp.setAttribute('list', 'listBarangKatalog');
+        inp.setAttribute('autocomplete', 'off');
+      }
+    });
+  }
+
+  // Otomatis isi harga jual saat memilih nama barang dari dropdown
+  document.addEventListener('input', (e) => {
+    const target = e.target;
+    if (!target || !target.closest('#daftarBarangHutang')) return;
+    if (target.getAttribute('list') !== 'listBarangKatalog') return;
+
+    const val = target.value.trim().toLowerCase();
+    if (!katalogHarga.has(val)) return;
+
+    const box = target.closest('.item-box') || target.parentElement;
+    if (!box) return;
+    const hargaInput = box.querySelector('input[type="number"]');
+    if (hargaInput) {
+      hargaInput.value = katalogHarga.get(val);
+      hargaInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+
+  // Pasang juga otomatis setiap kali klik "+ Tambah Barang Lain"
+  const container = document.getElementById('daftarBarangHutang');
+  if (container) {
+    new MutationObserver(pasangListKeInput).observe(container, { childList: true, subtree: true });
+  }
+
+  pasangListKeInput();
+  muatKatalogUntukHutang();
+})();
+</script>
 </body>
 </html>
