@@ -161,8 +161,134 @@ button:disabled{opacity:.55;cursor:not-allowed}
       outline: none !important;
     }
   </style>
+
+  <!-- SIDEBAR DESKTOP UD. BILAL -->
+  <style id="ub-desktop-sidebar-style">
+    #ub-desktop-sidebar { display: none; }
+    @media (min-width: 768px) {
+      body {
+        padding-left: 240px !important;
+      }
+      #ub-desktop-sidebar {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 240px;
+        background: #ffffff;
+        border-right: 1px solid #e5e7eb;
+        z-index: 40;
+        font-family: inherit;
+      }
+      .ub-sb-head {
+        padding: 16px 20px;
+        border-bottom: 1px solid #f3f4f6;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .ub-sb-logo {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #059669;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .ub-sb-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #064e3b;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .ub-sb-badge {
+        background: #facc15;
+        color: #064e3b;
+        font-size: 9px;
+        font-weight: 800;
+        padding: 2px 6px;
+        border-radius: 999px;
+      }
+      .ub-sb-sub {
+        font-size: 11px;
+        color: #6b7280;
+        margin-top: 2px;
+      }
+      .ub-sb-nav {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+      }
+      .ub-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #4b5563;
+        text-decoration: none;
+        transition: background 0.15s, color 0.15s;
+      }
+      .ub-nav-link:hover {
+        background: #f3f4f6;
+        color: #111827;
+      }
+      .ub-nav-link.active {
+        background: #ecfdf5;
+        color: #047857;
+        font-weight: 600;
+      }
+      .ub-nav-link svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+      /* Sembunyikan tombol kembali lama di mode desktop karena sudah ada sidebar */
+      .btn-back {
+        display: none !important;
+      }
+    }
+  </style>
 </head>
 <body>
+
+  <aside id="ub-desktop-sidebar">
+    <div class="ub-sb-head">
+      <div class="ub-sb-logo">UB</div>
+      <div>
+        <div class="ub-sb-title">UD. BILAL <span class="ub-sb-badge">ADMIN</span></div>
+        <div class="ub-sb-sub">Halo Admin</div>
+      </div>
+    </div>
+    <nav class="ub-sb-nav">
+      <a href="dashboard.html" class="ub-nav-link">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+        Beranda / Barang
+      </a>
+      <a href="hutang.html" class="ub-nav-link active">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Catatan Hutang
+      </a>
+      <a href="terjual.html" class="ub-nav-link">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        Catatan Penjualan
+      </a>
+    </nav>
+  </aside>
+
 <div id="gateNote">
   <div class="box">
     <div id="gateChecking">
