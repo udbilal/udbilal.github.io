@@ -779,8 +779,11 @@ pantauAdmin(async allowed => {
     border: 1px solid #d1d5db;
     border-radius: 12px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
-    max-height: 220px;
+    max-height: 240px;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
     display: none;
   }
   .ub-dd-item {
@@ -886,10 +889,9 @@ pantauAdmin(async allowed => {
     tampilkanDropdown(inp);
   });
 
-  dd.addEventListener('pointerdown', (e) => {
+  dd.addEventListener('click', (e) => {
     const item = e.target.closest('.ub-dd-item');
     if (!item || !activeInput) return;
-    e.preventDefault();
     const nama = item.dataset.nama;
     const jual = item.dataset.jual;
     activeInput.value = nama;
