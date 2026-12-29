@@ -384,25 +384,39 @@
     }
   </style>
 
+  
   <style id="ub-desktop-header-fix">
     @media (min-width: 768px) {
-      .note-header, header.note-header, .header, .topbar, header {
+      .hero, .header, .note-header, .topbar, header,
+      [class*="header"], [class*="hero"] {
         background: transparent !important;
         background-image: none !important;
         box-shadow: none !important;
         border: none !important;
         border-radius: 0 !important;
         padding: 4px 0 12px 0 !important;
-        margin-bottom: 8px !important;
+        margin-bottom: 10px !important;
         color: #064e3b !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
       }
-      .note-header h1, header h1, .header h1 {
+      .hero h1, .header h1, .note-header h1, .topbar h1, header h1,
+      [class*="header"] h1, [class*="hero"] h1 {
         color: #064e3b !important;
         font-size: 20px !important;
         margin: 0 !important;
       }
       .note-header .badge-toko, .badge-toko, .btn-back {
         display: none !important;
+      }
+      /* Rapikan jarak konten utama supaya sejajar rapi dengan sidebar */
+      .wrap {
+        max-width: 1100px !important;
+        padding: 16px 24px !important;
+        margin: 0 !important;
       }
     }
   </style>
