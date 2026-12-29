@@ -769,13 +769,52 @@ pantauAdmin(async allowed => {
 <link rel="apple-touch-icon" href="/icon-192.png">
 
 
-<datalist id="listBarangKatalog"></datalist>
 
+
+<style id="ub-custom-dd-style">
+  #ubBarangDropdown {
+    position: absolute;
+    z-index: 9999;
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    max-height: 220px;
+    overflow-y: auto;
+    display: none;
+  }
+  .ub-dd-item {
+    padding: 10px 12px;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #f3f4f6;
+    cursor: pointer;
+  }
+  .ub-dd-item:last-child { border-bottom: none; }
+  .ub-dd-item:active, .ub-dd-item:hover { background: #ecfdf5; }
+  .ub-dd-nama { color: #1f2937; font-weight: 500; }
+  .ub-dd-harga { color: #059669; font-weight: 600; font-size: 12px; white-space: nowrap; }
+</style>
+<div id="ubBarangDropdown"></div>
 <script>
 (() => {
-  const katalogHarga = new Map();
+  let katalog = [];
+  let activeInput = null;
+  const dd = document.getElementById('ubBarangDropdown');
 
-  async function muatKatalogUntukHutang() {
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  async function muatKatalog() {
     try {
       if (typeof db === 'undefined') return;
       const { data, error } = await db
@@ -783,61 +822,101 @@ pantauAdmin(async allowed => {
         .select('nama, jual')
         .order('nama', { ascending: true });
       if (error || !Array.isArray(data)) return;
-
-      const dl = document.getElementById('listBarangKatalog');
-      if (!dl) return;
-      dl.innerHTML = '';
-      katalogHarga.clear();
-
-      const frag = document.createDocumentFragment();
-      data.forEach(item => {
-        const nama = String(item.nama || '').trim();
-        if (!nama) return;
-        katalogHarga.set(nama.toLowerCase(), Number(item.jual) || 0);
-        const opt = document.createElement('option');
-        opt.value = nama;
-        frag.appendChild(opt);
-      });
-      dl.appendChild(frag);
+      katalog = data
+        .map(x => ({ nama: String(x.nama || '').trim(), jual: Number(x.jual) || 0 }))
+        .filter(x => x.nama);
     } catch (e) {}
   }
 
-  function pasangListKeInput() {
-    const inputs = document.querySelectorAll('#daftarBarangHutang input[type="text"], #daftarBarangHutang input:not([type])');
-    inputs.forEach(inp => {
-      if (inp.getAttribute('list') !== 'listBarangKatalog') {
-        inp.setAttribute('list', 'listBarangKatalog');
-        inp.setAttribute('autocomplete', 'off');
-      }
+  function posisikanDropdown(inp) {
+    const r = inp.getBoundingClientRect();
+    dd.style.left = (r.left + window.scrollX) + 'px';
+    dd.style.top = (r.bottom + window.scrollY + 4) + 'px';
+    dd.style.width = r.width + 'px';
+  }
+
+  function sembunyikanDropdown() {
+    dd.style.display = 'none';
+    activeInput = null;
+  }
+
+  function tampilkanDropdown(inp) {
+    if (!katalog.length) return;
+    activeInput = inp;
+    const q = inp.value.trim().toLowerCase();
+    const hasil = q
+      ? katalog.filter(item => item.nama.toLowerCase().includes(q))
+      : katalog;
+
+    if (!hasil.length) {
+      sembunyikanDropdown();
+      return;
+    }
+
+    dd.innerHTML = hasil.slice(0, 30).map(item => `
+      <div class="ub-dd-item" data-nama="${esc(item.nama)}" data-jual="${item.jual}">
+        <span class="ub-dd-nama">${esc(item.nama)}</span>
+        <span class="ub-dd-harga">Rp ${item.jual.toLocaleString('id-ID')}</span>
+      </div>
+    `).join('');
+
+    posisikanDropdown(inp);
+    dd.style.display = 'block';
+  }
+
+  function bersihkanAtributList() {
+    document.querySelectorAll('#daftarBarangHutang input[type="text"], #daftarBarangHutang input:not([type])').forEach(inp => {
+      inp.removeAttribute('list');
+      inp.setAttribute('autocomplete', 'off');
     });
   }
 
-  // Otomatis isi harga jual saat memilih nama barang dari dropdown
+  document.addEventListener('focusin', (e) => {
+    const inp = e.target;
+    if (!inp || !inp.closest('#daftarBarangHutang')) return;
+    if (inp.type === 'number') return;
+    bersihkanAtributList();
+    tampilkanDropdown(inp);
+  });
+
   document.addEventListener('input', (e) => {
-    const target = e.target;
-    if (!target || !target.closest('#daftarBarangHutang')) return;
-    if (target.getAttribute('list') !== 'listBarangKatalog') return;
+    const inp = e.target;
+    if (!inp || !inp.closest('#daftarBarangHutang')) return;
+    if (inp.type === 'number') return;
+    tampilkanDropdown(inp);
+  });
 
-    const val = target.value.trim().toLowerCase();
-    if (!katalogHarga.has(val)) return;
+  dd.addEventListener('pointerdown', (e) => {
+    const item = e.target.closest('.ub-dd-item');
+    if (!item || !activeInput) return;
+    e.preventDefault();
+    const nama = item.dataset.nama;
+    const jual = item.dataset.jual;
+    activeInput.value = nama;
 
-    const box = target.closest('.item-box') || target.parentElement;
-    if (!box) return;
-    const hargaInput = box.querySelector('input[type="number"]');
-    if (hargaInput) {
-      hargaInput.value = katalogHarga.get(val);
-      hargaInput.dispatchEvent(new Event('input', { bubbles: true }));
+    const box = activeInput.closest('.item-box') || activeInput.parentElement;
+    if (box) {
+      const hargaInput = box.querySelector('input[type="number"]');
+      if (hargaInput) {
+        hargaInput.value = jual;
+        hargaInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+    sembunyikanDropdown();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (activeInput && e.target !== activeInput && !dd.contains(e.target)) {
+      sembunyikanDropdown();
     }
   });
 
-  // Pasang juga otomatis setiap kali klik "+ Tambah Barang Lain"
-  const container = document.getElementById('daftarBarangHutang');
-  if (container) {
-    new MutationObserver(pasangListKeInput).observe(container, { childList: true, subtree: true });
-  }
+  window.addEventListener('resize', () => {
+    if (activeInput && dd.style.display === 'block') posisikanDropdown(activeInput);
+  });
 
-  pasangListKeInput();
-  muatKatalogUntukHutang();
+  bersihkanAtributList();
+  muatKatalog();
 })();
 </script>
 </body>
