@@ -164,8 +164,8 @@
     renderBarang();
     window.location.replace('index.html');
   }
-  btnLogoutDesktop.addEventListener('click', doLogout);
-  btnLogoutMobile.addEventListener('click', doLogout);
+  if (btnLogoutDesktop) btnLogoutDesktop.addEventListener('click', doLogout);
+  if (btnLogoutMobile) btnLogoutMobile.addEventListener('click', doLogout);
 
   async function muatBarang() {
     const [resPub, resPriv] = await Promise.all([
@@ -231,12 +231,9 @@
             <span class="${untung >= 0 ? 'text-emerald-600' : 'text-red-600'}">Untung: ${formatRp(untung)}</span>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" data-action="edit" data-id="${esc(item.id)}" aria-label="Edit" class="p-2 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
-          </button>
-          <button type="button" data-action="delete" data-id="${esc(item.id)}" aria-label="Hapus" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        <div class="shrink-0">
+          <button type="button" data-ub-menu="1" data-id="${esc(item.id)}" aria-label="Menu aksi" aria-haspopup="menu" aria-expanded="false" class="p-2.5 -mr-1 rounded-lg text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
           </button>
         </div>
       `;
@@ -298,6 +295,85 @@
   }
   tbodyDesktop.addEventListener('click', handleAksiKlik);
   listMobile.addEventListener('click', handleAksiKlik);
+
+  // Menu titik tiga (⋮) khusus kartu barang mode HP
+  const mobileItemMenu = document.getElementById('mobile-item-menu');
+  const mobileMenuEdit = document.getElementById('mobile-menu-edit');
+  const mobileMenuDelete = document.getElementById('mobile-menu-delete');
+  let activeMenuBtn = null;
+
+  function closeMobileItemMenu() {
+    if (mobileItemMenu) mobileItemMenu.classList.add('hidden');
+    if (activeMenuBtn) {
+      activeMenuBtn.setAttribute('aria-expanded', 'false');
+      activeMenuBtn = null;
+    }
+  }
+
+  function openMobileItemMenu(btn) {
+    if (!mobileItemMenu || !mobileMenuEdit || !mobileMenuDelete) return;
+    if (activeMenuBtn === btn && !mobileItemMenu.classList.contains('hidden')) {
+      closeMobileItemMenu();
+      return;
+    }
+    closeMobileItemMenu();
+    const id = btn.dataset.id || '';
+    mobileMenuEdit.dataset.id = id;
+    mobileMenuDelete.dataset.id = id;
+
+    mobileItemMenu.style.visibility = 'hidden';
+    mobileItemMenu.classList.remove('hidden');
+    const r = btn.getBoundingClientRect();
+    const menuW = mobileItemMenu.offsetWidth || 144;
+    const menuH = mobileItemMenu.offsetHeight || 96;
+    const vw = window.innerWidth;
+    const safeBottom = window.innerHeight - 72;
+
+    const left = Math.max(8, Math.min(r.right - menuW, vw - menuW - 8));
+    let top = r.bottom + 4;
+    if (top + menuH > safeBottom && r.top - menuH - 4 >= 8) {
+      top = r.top - menuH - 4;
+    }
+    mobileItemMenu.style.left = left + 'px';
+    mobileItemMenu.style.top = Math.max(8, top) + 'px';
+    mobileItemMenu.style.visibility = 'visible';
+
+    activeMenuBtn = btn;
+    btn.setAttribute('aria-expanded', 'true');
+  }
+
+  if (listMobile && mobileItemMenu) {
+    listMobile.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-ub-menu]');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openMobileItemMenu(btn);
+    }, true);
+
+    mobileItemMenu.addEventListener('click', (e) => {
+      const actionBtn = e.target.closest('button[data-action]');
+      if (!actionBtn) return;
+      const action = actionBtn.dataset.action;
+      const id = actionBtn.dataset.id;
+      closeMobileItemMenu();
+      if ((action === 'edit' || action === 'delete') && id !== undefined && id !== '') {
+        handleAksiKlik(e);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (mobileItemMenu.classList.contains('hidden')) return;
+      if (mobileItemMenu.contains(e.target)) return;
+      if (e.target.closest && e.target.closest('button[data-ub-menu]')) return;
+      closeMobileItemMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMobileItemMenu();
+    });
+    document.addEventListener('scroll', closeMobileItemMenu, { passive: true, capture: true });
+    window.addEventListener('resize', closeMobileItemMenu, { passive: true });
+  }
 
   formBarang.addEventListener('submit', async (e) => {
     e.preventDefault();
