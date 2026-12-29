@@ -931,6 +931,175 @@
       }
     }
   </style>
+
+  <style id="ub-terjual-sync-style">
+    html body #ub-saya-modal-terjual {
+      display: none !important;
+    }
+    @media (max-width: 767px) {
+      html body #ub-mobile-header #btn-logout-mobile-ub {
+        display: none !important;
+      }
+      html body #ub-mobile-header #ub-terjual-date-pill {
+        display: inline-flex !important;
+        align-items: center !important;
+        padding: 6px 10px !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
+        border-radius: 8px !important;
+        background: rgba(255, 255, 255, 0.15) !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        color: #ffffff !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+
+      html body #ub-mobile-bottom-nav .ub-bnav-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        height: 64px !important;
+        align-items: center !important;
+      }
+      html body #ub-mobile-bottom-nav a.ub-bnav-item,
+      html body #ub-mobile-bottom-nav button.ub-bnav-item {
+        padding: 0 2px !important;
+        min-width: 0 !important;
+      }
+      html body #ub-mobile-bottom-nav span.ub-bnav-label {
+        font-size: 10px !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        max-width: 100% !important;
+      }
+      html body #ub-mobile-bottom-nav button.ub-bnav-fab .ub-bnav-circle {
+        width: 40px !important;
+        height: 40px !important;
+        margin-top: -12px !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+        border: 3px solid #ffffff !important;
+      }
+      html body #ub-mobile-bottom-nav button.ub-bnav-tab-saya {
+        appearance: none !important;
+        background: transparent !important;
+        border: none !important;
+        margin: 0 !important;
+        height: 100% !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: #6b7280 !important;
+        font-family: inherit !important;
+        font-weight: 500 !important;
+        cursor: pointer !important;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html body #ub-mobile-bottom-nav button.ub-bnav-tab-saya svg {
+        width: 20px !important;
+        height: 20px !important;
+        display: block !important;
+        flex-shrink: 0 !important;
+      }
+
+      html body #ub-saya-modal-terjual.ub-open {
+        display: flex !important;
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 60 !important;
+        background: rgba(0, 0, 0, 0.5) !important;
+        align-items: flex-end !important;
+        justify-content: center !important;
+      }
+      html body #ub-saya-modal-terjual .ub-saya-sheet {
+        width: 100% !important;
+        max-width: 448px !important;
+        background: #ffffff !important;
+        border-radius: 16px 16px 0 0 !important;
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.22) !important;
+        padding: 10px 20px calc(20px + env(safe-area-inset-bottom, 0px)) 20px !important;
+        box-sizing: border-box !important;
+      }
+      html body #ub-saya-modal-terjual .ub-saya-handle {
+        width: 40px !important;
+        height: 4px !important;
+        border-radius: 999px !important;
+        background: #d1d5db !important;
+        margin: 0 auto 10px auto !important;
+      }
+      html body #ub-saya-modal-terjual .ub-saya-head {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding-bottom: 10px !important;
+        border-bottom: 1px solid #f3f4f6 !important;
+      }
+      html body #ub-saya-modal-terjual .ub-saya-head h3 {
+        margin: 0 !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        color: #1f2937 !important;
+      }
+      html body #ub-saya-modal-terjual #ub-close-saya-terjual {
+        width: 32px !important;
+        height: 32px !important;
+        border: none !important;
+        border-radius: 999px !important;
+        background: #f3f4f6 !important;
+        color: #4b5563 !important;
+        font-size: 20px !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+      }
+      html body #ub-saya-modal-terjual .ub-saya-card {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        margin-top: 14px !important;
+        padding: 14px !important;
+        border-radius: 12px !important;
+        background: #ecfdf5 !important;
+        border: 1px solid #d1fae5 !important;
+      }
+      html body #ub-saya-modal-terjual .ub-saya-avatar {
+        width: 44px !important;
+        height: 44px !important;
+        border-radius: 12px !important;
+        background: #059669 !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: 14px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
+      }
+      html body #ub-saya-modal-terjual .ub-saya-row {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        margin-top: 12px !important;
+        padding: 10px 14px !important;
+        border-radius: 12px !important;
+        background: #f9fafb !important;
+        border: 1px solid #f3f4f6 !important;
+        font-size: 12px !important;
+      }
+      html body #ub-saya-modal-terjual #ub-logout-saya-terjual {
+        width: 100% !important;
+        margin-top: 14px !important;
+        padding: 11px 14px !important;
+        border-radius: 12px !important;
+        background: #fef2f2 !important;
+        border: 1px solid #fecaca !important;
+        color: #dc2626 !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
@@ -1013,8 +1182,11 @@
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
         <span class="ub-bnav-label">Penjualan</span>
       </a>
-    </div>
-  </nav>
+      <button id="ub-btn-tab-saya" type="button" class="ub-bnav-tab-saya" aria-label="Menu akun Saya">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span class="ub-bnav-label">Saya</span>
+      </button>
+    </div></nav>
 
   <!-- Header Hijau UD. BILAL -->
   <div class="sales-header">
@@ -1633,6 +1805,121 @@
   };
   if (mqMobile.addEventListener) mqMobile.addEventListener('change', onMqChange);
   else if (mqMobile.addListener) mqMobile.addListener(onMqChange);
+})();
+</script>
+  <div id="ub-saya-modal-terjual" role="dialog" aria-modal="true" aria-label="Akun Saya">
+    <div class="ub-saya-sheet">
+      <div class="ub-saya-handle"></div>
+      <div class="ub-saya-head">
+        <h3>Akun Saya</h3>
+        <button id="ub-close-saya-terjual" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="ub-saya-card">
+        <div class="ub-saya-avatar">UB</div>
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:14px;font-weight:700;color:#064e3b;">UD. BILAL</div>
+          <div id="ub-saya-email-terjual" style="font-size:12px;color:#065f46;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Admin Toko</div>
+        </div>
+      </div>
+      <div class="ub-saya-row">
+        <span style="color:#6b7280;">Tanggal (WIB)</span>
+        <span id="ub-saya-tgl-terjual" style="font-weight:600;color:#1f2937;">-</span>
+      </div>
+      <button id="ub-logout-saya-terjual" type="button">Logout</button>
+    </div>
+  </div>
+  <!-- END SAYA TERJUAL -->
+
+<script id="ub-terjual-sync-js">
+(() => {
+  const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const hdr = document.getElementById('ub-mobile-header');
+  const hdrRow = hdr ? hdr.querySelector('.ub-mh-row') : null;
+  let pill = document.getElementById('ub-terjual-date-pill');
+  if (hdrRow && !pill) {
+    pill = document.createElement('div');
+    pill.id = 'ub-terjual-date-pill';
+    pill.setAttribute('aria-label', 'Tanggal hari ini');
+    hdrRow.appendChild(pill);
+  }
+
+  const sayaModal = document.getElementById('ub-saya-modal-terjual');
+  const btnSaya = document.getElementById('ub-btn-tab-saya');
+  const btnClose = document.getElementById('ub-close-saya-terjual');
+  const btnLogout = document.getElementById('ub-logout-saya-terjual');
+  const elTgl = document.getElementById('ub-saya-tgl-terjual');
+  const elEmail = document.getElementById('ub-saya-email-terjual');
+  const mqMobile = window.matchMedia('(max-width: 767px)');
+
+  function tglWib() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const get = (t) => (parts.find((p) => p.type === t) || {}).value || '';
+    const d = Number(get('day'));
+    const m = Number(get('month'));
+    const y = Number(get('year'));
+    return `${d} ${BULAN_ID[m - 1] || get('month')} ${y}`;
+  }
+
+  function refreshDate() {
+    const teks = tglWib();
+    if (pill && pill.textContent !== teks) pill.textContent = teks;
+    if (elTgl && elTgl.textContent !== teks) elTgl.textContent = teks;
+  }
+
+  async function loadEmail() {
+    if (!elEmail) return;
+    try {
+      if (typeof db !== 'undefined' && db.auth && db.auth.getSession) {
+        const { data } = await db.auth.getSession();
+        const email = data && data.session && data.session.user ? data.session.user.email : '';
+        if (email) { elEmail.textContent = email; return; }
+      }
+    } catch (_) {}
+    elEmail.textContent = 'Admin UD. BILAL';
+  }
+
+  function openSaya() {
+    if (!sayaModal || !mqMobile.matches) return;
+    refreshDate();
+    loadEmail();
+    sayaModal.classList.add('ub-open');
+    document.body.classList.add('ub-modal-locked');
+  }
+
+  function closeSaya() {
+    if (!sayaModal) return;
+    sayaModal.classList.remove('ub-open');
+    document.body.classList.remove('ub-modal-locked');
+  }
+
+  refreshDate();
+  setInterval(refreshDate, 60000);
+
+  if (btnSaya) btnSaya.addEventListener('click', openSaya);
+  if (btnClose) btnClose.addEventListener('click', closeSaya);
+  if (sayaModal) sayaModal.addEventListener('click', (e) => { if (e.target === sayaModal) closeSaya(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSaya(); });
+
+  if (btnLogout) {
+    btnLogout.addEventListener('click', async () => {
+      if (btnLogout.disabled) return;
+      if (!confirm('Keluar dari akun Admin?')) return;
+      btnLogout.disabled = true;
+      btnLogout.textContent = 'Keluar...';
+      try {
+        if (typeof db === 'undefined' || !db.auth) throw new Error('Sesi belum siap.');
+        const { error } = await db.auth.signOut();
+        if (error) throw error;
+        window.location.replace('index.html');
+      } catch (err) {
+        btnLogout.disabled = false;
+        btnLogout.textContent = 'Logout';
+        alert('Gagal logout: ' + (err && err.message ? err.message : 'Coba lagi.'));
+      }
+    });
+  }
 })();
 </script>
 </body>
