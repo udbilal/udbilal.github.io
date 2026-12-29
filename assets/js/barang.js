@@ -2,7 +2,10 @@
   const cfg = window.UB_CONFIG;
   const supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 
+  const PAGE_SIZE = 20;
   let daftarBarang = [];
+  let filteredList = [];
+  let renderedCount = 0;
   let editId = null;
   let searchQuery = '';
 
@@ -27,7 +30,6 @@
   const toggleFormIcon = document.getElementById('toggle-form-icon');
   const fabTambah = document.getElementById('fab-tambah');
 
-  // Elemen Modal Pop-up Edit
   const editModal = document.getElementById('edit-modal');
   const formEdit = document.getElementById('form-edit');
   const editNama = document.getElementById('edit-nama');
@@ -45,6 +47,12 @@
   const listMobile = document.getElementById('list-mobile');
   const totalCountBadge = document.getElementById('total-count');
   const toastEl = document.getElementById('toast');
+
+  // Penanda batas bawah untuk Infinite Scroll
+  const sentinel = document.createElement('div');
+  sentinel.id = 'scroll-sentinel';
+  sentinel.className = 'py-3 text-center text-xs text-gray-400';
+  listMobile.parentNode.insertBefore(sentinel, listMobile.nextSibling);
 
   function esc(str) {
     return String(str ?? '')
@@ -179,26 +187,17 @@
     renderBarang();
   }
 
-  function renderBarang() {
-    const q = searchQuery.toLowerCase().trim();
-    const filtered = q
-      ? daftarBarang.filter((item) => item.nama.toLowerCase().includes(q))
-      : daftarBarang;
-
-    totalCountBadge.textContent = filtered.length;
-    tbodyDesktop.innerHTML = '';
-    listMobile.innerHTML = '';
-
-    if (filtered.length === 0) {
-      tbodyDesktop.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-400">Belum ada data barang.</td></tr>`;
-      listMobile.innerHTML = `<div class="bg-white rounded-xl border border-gray-200 p-6 text-center text-sm text-gray-400">Belum ada data barang.</div>`;
+  function appendNextBatch() {
+    if (renderedCount >= filteredList.length) {
+      sentinel.textContent = filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '';
       return;
     }
 
+    const batch = filteredList.slice(renderedCount, renderedCount + PAGE_SIZE);
     const fragDesktop = document.createDocumentFragment();
     const fragMobile = document.createDocumentFragment();
 
-    filtered.forEach((item) => {
+    batch.forEach((item) => {
       const untung = item.jual - item.modal;
 
       const tr = document.createElement('tr');
@@ -240,7 +239,43 @@
 
     tbodyDesktop.appendChild(fragDesktop);
     listMobile.appendChild(fragMobile);
+    renderedCount += batch.length;
+
+    if (renderedCount < filteredList.length) {
+      sentinel.textContent = `Memuat lagi... (${renderedCount} dari ${filteredList.length})`;
+    } else {
+      sentinel.textContent = filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '';
+    }
   }
+
+  function renderBarang() {
+    const q = searchQuery.toLowerCase().trim();
+    filteredList = q
+      ? daftarBarang.filter((item) => item.nama.toLowerCase().includes(q))
+      : daftarBarang;
+
+    totalCountBadge.textContent = filteredList.length;
+    tbodyDesktop.innerHTML = '';
+    listMobile.innerHTML = '';
+    renderedCount = 0;
+
+    if (filteredList.length === 0) {
+      tbodyDesktop.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-400">Belum ada data barang.</td></tr>`;
+      listMobile.innerHTML = `<div class="bg-white rounded-xl border border-gray-200 p-6 text-center text-sm text-gray-400">Belum ada data barang.</div>`;
+      sentinel.textContent = '';
+      return;
+    }
+
+    appendNextBatch();
+  }
+
+  // Observer otomatis saat scroll mendekati bawah
+  const observer = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting && renderedCount < filteredList.length) {
+      appendNextBatch();
+    }
+  }, { rootMargin: '180px' });
+  observer.observe(sentinel);
 
   function handleAksiKlik(e) {
     const btn = e.target.closest('button[data-action]');
@@ -259,7 +294,6 @@
   tbodyDesktop.addEventListener('click', handleAksiKlik);
   listMobile.addEventListener('click', handleAksiKlik);
 
-  // Tambah Barang Baru
   formBarang.addEventListener('submit', async (e) => {
     e.preventDefault();
     const nama = inputNama.value.trim();
@@ -293,7 +327,6 @@
     await muatBarang();
   });
 
-  // Simpan Perubahan dari Pop-up Edit
   formEdit.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!editId) return;
