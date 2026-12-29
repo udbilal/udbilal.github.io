@@ -386,38 +386,115 @@
 
   
   
+  
   <style id="ub-desktop-header-fix">
     @media (min-width: 768px) {
-      .hero, .header, .note-header, .topbar, header,
-      [class*="header"], [class*="hero"] {
+      html body div.header-main {
         background: transparent !important;
         background-image: none !important;
         box-shadow: none !important;
         border: none !important;
         border-radius: 0 !important;
-        padding: 4px 0 12px 0 !important;
-        margin-bottom: 10px !important;
+        padding: 4px 0 8px 0 !important;
+        margin: 0 0 12px 0 !important;
         color: #064e3b !important;
         display: flex !important;
-        flex-direction: column !important;
-        align-items: flex-start !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
         justify-content: flex-start !important;
-        gap: 8px !important;
+        gap: 10px 12px !important;
+        order: -1 !important;
+        width: 100% !important;
       }
-      .hero h1, .header h1, .note-header h1, .topbar h1, header h1,
-      [class*="header"] h1, [class*="hero"] h1 {
+      html body div.header-main h1 {
         color: #064e3b !important;
         font-size: 20px !important;
         margin: 0 !important;
-        order: 1 !important;
       }
-      .note-header .badge-toko, .badge-toko, .btn-back {
+      html body div.header-main > *:nth-child(1) {
+        order: 1 !important;
+        flex: 0 0 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+      html body div.header-main > *:nth-child(2) {
+        order: 2 !important;
+        width: auto !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        display: inline-flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 8px !important;
+      }
+      html body div.header-main .badge-toko,
+      html body div.header-main .btn-back,
+      html body .btn-back {
         display: none !important;
       }
-      .wrap {
-        max-width: 1100px !important;
-        padding: 16px 24px !important;
+    }
+  </style>
+
+  <style id="ub-desktop-stack-fix">
+    @media (min-width: 768px) {
+      html body {
+        padding: 0 0 0 240px !important;
+        box-sizing: border-box !important;
+      }
+      html body .wrap {
+        max-width: 100% !important;
+        width: 100% !important;
         margin: 0 !important;
+        padding: 20px 24px !important;
+        box-sizing: border-box !important;
+      }
+      html body div.pos-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      html body div.pos-grid > *:not(.modal):not(.overlay):not([id*="modal"]):not([id*="Modal"]):not([id*="login"]):not([id*="Login"]):not(.note-header):not(header):not(#ub-desktop-sidebar):not(script):not(style) {
+        grid-column: auto !important;
+        grid-row: auto !important;
+        grid-area: auto !important;
+        order: 0 !important;
+        float: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        box-sizing: border-box !important;
+      }
+      html body div.pos-right {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      html body div.pos-right > *:not(.modal):not(.overlay):not([id*="modal"]):not([id*="Modal"]):not([id*="login"]):not([id*="Login"]):not(script):not(style) {
+        grid-column: auto !important;
+        grid-row: auto !important;
+        grid-area: auto !important;
+        order: 0 !important;
+        float: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        box-sizing: border-box !important;
+      }
+      html body div.summary {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
       }
     }
   </style>
