@@ -225,10 +225,19 @@
       card.innerHTML = `
         <div class="min-w-0 flex-1">
           <div class="font-semibold text-gray-800 text-sm truncate">${esc(item.nama)}</div>
-          <div class="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs">
-            <span class="text-gray-500">Modal: ${formatRp(item.modal)}</span>
-            <span class="text-emerald-700 font-semibold">Jual: ${formatRp(item.jual)}</span>
-            <span class="${untung >= 0 ? 'text-emerald-600' : 'text-red-600'}">Untung: ${formatRp(untung)}</span>
+          <div class="mt-1.5 space-y-0.5 text-xs">
+            <div class="flex items-center text-gray-500">
+              <span class="w-[70px] shrink-0">Modal</span>
+              <span>: ${formatRp(item.modal)}</span>
+            </div>
+            <div class="flex items-center text-emerald-700 font-semibold">
+              <span class="w-[70px] shrink-0">Harga jual</span>
+              <span>: ${formatRp(item.jual)}</span>
+            </div>
+            <div class="flex items-center ${untung >= 0 ? 'text-emerald-600 font-medium' : 'text-red-600 font-medium'}">
+              <span class="w-[70px] shrink-0">Laba</span>
+              <span>: ${formatRp(untung)}</span>
+            </div>
           </div>
         </div>
         <div class="shrink-0">
