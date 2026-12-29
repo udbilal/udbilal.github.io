@@ -196,9 +196,47 @@
     </nav>
   </div>
 
+  
+  <!-- MODAL POP-UP EDIT BARANG -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden fade-in">
+      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-gray-800">Edit Barang</h3>
+        <button id="btn-close-edit" type="button" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+      </div>
+      <form id="form-edit" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Nama Barang</label>
+          <input id="edit-nama" type="text" required
+            class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Harga Modal</label>
+          <input id="edit-modal-input" type="number" min="0" required
+            class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Harga Jual</label>
+          <input id="edit-jual" type="number" min="0" required
+            class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="btn-cancel-edit" type="button"
+            class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold transition">
+            Batal
+          </button>
+          <button id="btn-save-edit" type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+            Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="hidden"></div>
 
   <script src="assets/js/config.js?v=2"></script>
-  <script src="assets/js/barang.js?v=2"></script>
+  <script src="assets/js/barang.js?v=3"></script>
 </body>
 </html>

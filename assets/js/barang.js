@@ -22,12 +22,20 @@
   const inputModal = document.getElementById('input-modal');
   const inputJual = document.getElementById('input-jual');
   const btnSubmitBarang = document.getElementById('btn-submit-barang');
-  const btnBatalEdit = document.getElementById('btn-batal-edit');
-  const formTitle = document.getElementById('form-title');
   const formWrapper = document.getElementById('form-wrapper');
   const toggleFormBtn = document.getElementById('toggle-form-btn');
   const toggleFormIcon = document.getElementById('toggle-form-icon');
   const fabTambah = document.getElementById('fab-tambah');
+
+  // Elemen Modal Pop-up Edit
+  const editModal = document.getElementById('edit-modal');
+  const formEdit = document.getElementById('form-edit');
+  const editNama = document.getElementById('edit-nama');
+  const editModalInput = document.getElementById('edit-modal-input');
+  const editJual = document.getElementById('edit-jual');
+  const btnSaveEdit = document.getElementById('btn-save-edit');
+  const btnCloseEdit = document.getElementById('btn-close-edit');
+  const btnCancelEdit = document.getElementById('btn-cancel-edit');
 
   const searchDesktop = document.getElementById('search-desktop');
   const searchMobile = document.getElementById('search-mobile');
@@ -78,6 +86,27 @@
     }
   }
 
+  function openEditModal(item) {
+    editId = item.id;
+    editNama.value = item.nama;
+    editModalInput.value = item.modal;
+    editJual.value = item.jual;
+    editModal.classList.remove('hidden');
+    setTimeout(() => editNama.focus(), 50);
+  }
+
+  function closeEditModal() {
+    editId = null;
+    editModal.classList.add('hidden');
+    formEdit.reset();
+  }
+
+  btnCloseEdit.addEventListener('click', closeEditModal);
+  btnCancelEdit.addEventListener('click', closeEditModal);
+  editModal.addEventListener('click', (e) => {
+    if (e.target === editModal) closeEditModal();
+  });
+
   async function cekSesi() {
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (session) {
@@ -124,7 +153,6 @@
   btnLogoutDesktop.addEventListener('click', doLogout);
   btnLogoutMobile.addEventListener('click', doLogout);
 
-  // Gabungkan barang_public (nama, jual) + barang_private (modal) berdasarkan id
   async function muatBarang() {
     const [resPub, resPriv] = await Promise.all([
       supabaseClient.from('barang_public').select('id, nama, jual').order('nama', { ascending: true }),
@@ -223,15 +251,7 @@
     if (!item) return;
 
     if (action === 'edit') {
-      editId = item.id;
-      inputNama.value = item.nama;
-      inputModal.value = item.modal;
-      inputJual.value = item.jual;
-      formTitle.textContent = 'Edit Barang';
-      btnSubmitBarang.textContent = 'Simpan Perubahan';
-      btnBatalEdit.classList.remove('hidden');
-      setFormMobileOpen(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      openEditModal(item);
     } else if (action === 'delete') {
       hapusBarang(item);
     }
@@ -239,15 +259,7 @@
   tbodyDesktop.addEventListener('click', handleAksiKlik);
   listMobile.addEventListener('click', handleAksiKlik);
 
-  function resetFormBarang() {
-    editId = null;
-    formBarang.reset();
-    formTitle.textContent = 'Tambah Barang Baru';
-    btnSubmitBarang.textContent = '+ Tambah';
-    btnBatalEdit.classList.add('hidden');
-  }
-  btnBatalEdit.addEventListener('click', resetFormBarang);
-
+  // Tambah Barang Baru
   formBarang.addEventListener('submit', async (e) => {
     e.preventDefault();
     const nama = inputNama.value.trim();
@@ -261,31 +273,59 @@
     }
 
     btnSubmitBarang.disabled = true;
-    const idTarget = editId !== null ? editId : 'BRG-' + Date.now();
+    const idBaru = 'BRG-' + Date.now();
 
     const [resPub, resPriv] = await Promise.all([
-      supabaseClient.from('barang_public').upsert({
-        id: idTarget,
-        nama,
-        jual,
-        tanggal_update: tgl
-      }),
-      supabaseClient.from('barang_private').upsert({
-        id: idTarget,
-        modal
-      })
+      supabaseClient.from('barang_public').insert([{ id: idBaru, nama, jual, tanggal_update: tgl }]),
+      supabaseClient.from('barang_private').insert([{ id: idBaru, modal }])
     ]);
 
     btnSubmitBarang.disabled = false;
 
     if (resPub.error || resPriv.error) {
-      showToast('Gagal menyimpan barang.', 'error');
+      showToast('Gagal menambah barang.', 'error');
       return;
     }
 
-    showToast(editId !== null ? 'Barang diperbarui.' : 'Barang ditambahkan.');
-    resetFormBarang();
+    showToast('Barang ditambahkan.');
+    formBarang.reset();
     if (window.innerWidth < 768) setFormMobileOpen(false);
+    await muatBarang();
+  });
+
+  // Simpan Perubahan dari Pop-up Edit
+  formEdit.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!editId) return;
+
+    const nama = editNama.value.trim();
+    const modal = Number(editModalInput.value);
+    const jual = Number(editJual.value);
+    const tgl = new Date().toISOString().slice(0, 10);
+
+    if (!nama || Number.isNaN(modal) || modal < 0 || Number.isNaN(jual) || jual < 0) {
+      showToast('Isi nama barang dan harga dengan benar.', 'error');
+      return;
+    }
+
+    btnSaveEdit.disabled = true;
+    btnSaveEdit.textContent = 'Menyimpan...';
+
+    const [resPub, resPriv] = await Promise.all([
+      supabaseClient.from('barang_public').upsert({ id: editId, nama, jual, tanggal_update: tgl }),
+      supabaseClient.from('barang_private').upsert({ id: editId, modal })
+    ]);
+
+    btnSaveEdit.disabled = false;
+    btnSaveEdit.textContent = 'Simpan';
+
+    if (resPub.error || resPriv.error) {
+      showToast('Gagal menyimpan perubahan.', 'error');
+      return;
+    }
+
+    closeEditModal();
+    showToast('Barang diperbarui.');
     await muatBarang();
   });
 
