@@ -301,6 +301,62 @@ button:disabled{opacity:.55;cursor:not-allowed}
       }
     }
   </style>
+
+  <style id="ub-desktop-stack-fix">
+    @media (min-width: 768px) {
+      html body {
+        padding: 0 0 0 240px !important;
+        box-sizing: border-box !important;
+      }
+      html body .wrap {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 20px 24px !important;
+        box-sizing: border-box !important;
+      }
+      html body div.note-grid {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      html body div.note-grid > *:not(.modal):not(.overlay):not([id*="modal"]):not([id*="Modal"]):not(.note-header) {
+        grid-column: auto !important;
+        grid-row: auto !important;
+        grid-area: auto !important;
+        order: 0 !important;
+        float: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        box-sizing: border-box !important;
+      }
+      html body div.note-right {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+      html body div.note-right > *:not(.modal):not(.overlay):not([id*="modal"]):not([id*="Modal"]) {
+        grid-column: auto !important;
+        grid-row: auto !important;
+        grid-area: auto !important;
+        order: 0 !important;
+        float: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        box-sizing: border-box !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
