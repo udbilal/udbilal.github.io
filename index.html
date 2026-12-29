@@ -3,242 +3,73 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UD. BILAL — Manajemen Barang</title>
+  <title>Login Admin — UD. BILAL</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="assets/css/app.css?v=2" />
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen flex items-center justify-center p-4">
 
-  <section id="login-view" class="hidden min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden fade-in">
-      <div class="ub-header-grad px-6 py-6 text-white text-center">
-        <h1 class="text-2xl font-bold tracking-tight">UD. BILAL</h1>
-        <p class="text-emerald-100 text-xs mt-1">Login Admin — Stok & Harga Barang</p>
-      </div>
-      <form id="login-form" class="p-6 space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1">Email</label>
-          <input id="login-email" type="email" required autocomplete="email" placeholder="admin@udbilal.com"
-            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-gray-600 mb-1">Password</label>
-          <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
-            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <p id="login-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
-        <button id="btn-login" type="submit"
-          class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
-          Masuk
-        </button>
-      </form>
+  <section class="w-full max-w-sm bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden fade-in">
+    <div class="ub-header-grad px-6 py-6 text-white text-center">
+      <h1 class="text-2xl font-bold tracking-tight">UD. BILAL</h1>
+      <p class="text-emerald-100 text-xs mt-1">Login Admin — Stok & Harga Barang</p>
     </div>
+    <form id="login-form" class="p-6 space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1">Email</label>
+        <input id="login-email" type="email" required autocomplete="email" placeholder="admin@udbilal.com"
+          class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1">Password</label>
+        <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+          class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <p id="login-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+      <button id="btn-login" type="submit"
+        class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+        Masuk
+      </button>
+    </form>
   </section>
 
-  <div id="app-view" class="hidden min-h-screen md:flex">
-    <aside class="hidden md:flex md:flex-col w-60 bg-white border-r border-gray-200 shrink-0 min-h-screen sticky top-0 h-screen">
-      <div class="p-5 border-b border-gray-100 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl ub-header-grad flex items-center justify-center text-white font-bold text-sm">UB</div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <span class="font-bold text-emerald-800">UD. BILAL</span>
-            <span class="text-[10px] font-bold bg-amber-300 text-amber-950 px-1.5 py-0.5 rounded">ADMIN</span>
-          </div>
-          <p class="text-xs text-gray-500">Halo Admin</p>
-        </div>
-      </div>
-
-      <nav class="flex-1 p-3 space-y-1 text-sm font-medium">
-        <a href="index.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          Beranda / Barang
-        </a>
-        <a href="hutang.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-600 hover:bg-gray-50">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          Catatan Hutang
-        </a>
-        <a href="terjual.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-600 hover:bg-gray-50">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          Catatan Penjualan
-        </a>
-      </nav>
-
-      <div class="p-3 border-t border-gray-100">
-        <button id="btn-logout-desktop" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-          Logout
-        </button>
-      </div>
-    </aside>
-
-    <div class="flex-1 flex flex-col min-w-0">
-      <header class="hidden md:flex items-center justify-between bg-white border-b border-gray-200 px-6 py-3.5 sticky top-0 z-20">
-        <div class="relative w-full max-w-md">
-          <input id="search-desktop" type="text" placeholder="Cari barang..."
-            class="w-full pl-9 pr-4 py-2 text-sm rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
-        </div>
-        <span class="text-sm font-medium bg-emerald-50 text-emerald-800 px-3.5 py-1.5 rounded-full">Admin UD. BILAL</span>
-      </header>
-
-      <header class="md:hidden ub-header-grad text-white px-4 py-4 rounded-b-2xl shadow-sm">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-lg font-bold">UD. BILAL</h1>
-              <span class="text-[10px] font-bold bg-amber-300 text-amber-950 px-1.5 py-0.5 rounded">ADMIN</span>
-            </div>
-            <p class="text-xs text-emerald-100">Manajemen Stok & Harga</p>
-          </div>
-          <button id="btn-logout-mobile" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/20 hover:bg-white/30">
-            Logout
-          </button>
-        </div>
-      </header>
-
-      <main class="p-4 md:p-6 space-y-4 pb-24 md:pb-6 max-w-5xl w-full mx-auto">
-        <div class="hidden md:block">
-          <div class="flex items-center justify-between"><div><h2 class="text-xl font-bold text-emerald-900">Daftar Barang</h2>
-          <p class="text-xs text-gray-500">Catat nama barang, harga modal, dan harga jual</p></div><button id="btn-open-add" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">+ Tambah Barang</button></div>
-        </div>
-
-        <div class="md:hidden relative">
-          <input id="search-mobile" type="text" placeholder="Cari barang..."
-            class="w-full pl-9 pr-9 py-2.5 text-sm rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm" />
-          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
-          <button id="clear-search-mobile" type="button" class="hidden absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 text-lg leading-none">&times;</button>
-        </div>
-
-        <div class="flex items-center justify-between px-1">
-          <h3 class="text-sm font-bold text-gray-800">
-            Daftar Barang
-            <span id="total-count" class="ml-1.5 text-xs font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">0</span>
-          </h3>
-        </div>
-
-        <div class="hidden md:block bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-600">
-              <tr>
-                <th class="px-5 py-3">Nama Barang</th>
-                <th class="px-5 py-3">Harga Modal</th>
-                <th class="px-5 py-3">Harga Jual</th>
-                <th class="px-5 py-3">Untung</th>
-                <th class="px-5 py-3 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-desktop"></tbody>
-          </table>
-        </div>
-
-        <div id="list-mobile" class="md:hidden space-y-2.5"></div>
-      </main>
-    </div>
-
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-30">
-      <div class="grid grid-cols-4 h-16 items-center">
-        <a href="index.html" class="flex flex-col items-center justify-center text-emerald-700 font-semibold">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          <span class="text-[11px] mt-0.5">Beranda</span>
-        </a>
-        <button id="fab-tambah" type="button" class="flex flex-col items-center justify-center text-emerald-600">
-          <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          </div>
-          <span class="text-[10px] font-semibold mt-0.5">Barang</span>
-        </button>
-        <a href="hutang.html" class="flex flex-col items-center justify-center text-gray-500 hover:text-emerald-700">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          <span class="text-[11px] mt-0.5">Hutang</span>
-        </a>
-        <a href="terjual.html" class="flex flex-col items-center justify-center text-gray-500 hover:text-emerald-700">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          <span class="text-[11px] mt-0.5">Penjualan</span>
-        </a>
-      </div>
-    </nav>
-  </div>
-
-  
-  
-  <!-- MODAL POP-UP TAMBAH BARANG -->
-  <div id="add-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden fade-in">
-      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
-        <h3 class="text-sm font-bold text-gray-800">Tambah Barang Baru</h3>
-        <button id="btn-close-add" type="button" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
-      </div>
-      <form id="form-barang" class="p-5 space-y-3.5">
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">Nama Barang</label>
-          <input id="input-nama" type="text" required placeholder="Contoh: Beras Cap Ayam 5kg"
-            class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">Harga Modal</label>
-          <input id="input-modal" type="number" min="0" required placeholder="75000"
-            class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">Harga Jual</label>
-          <input id="input-jual" type="number" min="0" required placeholder="78000"
-            class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div class="flex gap-2 pt-1">
-          <button id="btn-cancel-add" type="button"
-            class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold transition">
-            Batal
-          </button>
-          <button id="btn-submit-barang" type="submit"
-            class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-            + Tambah
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL POP-UP EDIT BARANG -->
-  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-2xl border border-gray-200 shadow-xl overflow-hidden fade-in">
-      <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
-        <h3 class="text-sm font-bold text-gray-800">Edit Barang</h3>
-        <button id="btn-close-edit" type="button" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
-      </div>
-      <form id="form-edit" class="p-5 space-y-3.5">
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">Nama Barang</label>
-          <input id="edit-nama" type="text" required
-            class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">Harga Modal</label>
-          <input id="edit-modal-input" type="number" min="0" required
-            class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">Harga Jual</label>
-          <input id="edit-jual" type="number" min="0" required
-            class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div class="flex gap-2 pt-1">
-          <button id="btn-cancel-edit" type="button"
-            class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold transition">
-            Batal
-          </button>
-          <button id="btn-save-edit" type="submit"
-            class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-            Simpan
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="toast" class="hidden"></div>
-
   <script src="assets/js/config.js?v=2"></script>
-  <script src="assets/js/barang.js?v=5"></script>
+  <script>
+    (() => {
+      const cfg = window.UB_CONFIG;
+      const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+
+      sb.auth.getSession().then(({ data: { session } }) => {
+        if (session) window.location.replace('dashboard.html');
+      });
+
+      const form = document.getElementById('login-form');
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('btn-login');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        btn.textContent = 'Memeriksa...';
+
+        const { error } = await sb.auth.signInWithPassword({
+          email: document.getElementById('login-email').value.trim(),
+          password: document.getElementById('login-password').value
+        });
+
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+
+        if (error) {
+          errEl.textContent = 'Email atau password salah.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        window.location.replace('dashboard.html');
+      });
+    })();
+  </script>
 </body>
 </html>

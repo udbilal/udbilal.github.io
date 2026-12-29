@@ -130,8 +130,7 @@
       appView.classList.remove('hidden');
       await muatBarang();
     } else {
-      appView.classList.add('hidden');
-      loginView.classList.remove('hidden');
+      window.location.replace('index.html');
     }
   }
 
@@ -163,8 +162,7 @@
     await supabaseClient.auth.signOut();
     daftarBarang = [];
     renderBarang();
-    showToast('Anda sudah keluar.');
-    cekSesi();
+    window.location.replace('index.html');
   }
   btnLogoutDesktop.addEventListener('click', doLogout);
   btnLogoutMobile.addEventListener('click', doLogout);
