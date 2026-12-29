@@ -1,0 +1,312 @@
+(() => {
+  const cfg = window.UB_CONFIG;
+  const supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+
+  let daftarBarang = [];
+  let editId = null;
+  let searchQuery = '';
+
+  const loginView = document.getElementById('login-view');
+  const appView = document.getElementById('app-view');
+  const loginForm = document.getElementById('login-form');
+  const loginEmail = document.getElementById('login-email');
+  const loginPassword = document.getElementById('login-password');
+  const loginError = document.getElementById('login-error');
+  const btnLogin = document.getElementById('btn-login');
+
+  const btnLogoutDesktop = document.getElementById('btn-logout-desktop');
+  const btnLogoutMobile = document.getElementById('btn-logout-mobile');
+
+  const formBarang = document.getElementById('form-barang');
+  const inputNama = document.getElementById('input-nama');
+  const inputModal = document.getElementById('input-modal');
+  const inputJual = document.getElementById('input-jual');
+  const btnSubmitBarang = document.getElementById('btn-submit-barang');
+  const btnBatalEdit = document.getElementById('btn-batal-edit');
+  const formTitle = document.getElementById('form-title');
+  const formWrapper = document.getElementById('form-wrapper');
+  const toggleFormBtn = document.getElementById('toggle-form-btn');
+  const toggleFormIcon = document.getElementById('toggle-form-icon');
+  const fabTambah = document.getElementById('fab-tambah');
+
+  const searchDesktop = document.getElementById('search-desktop');
+  const searchMobile = document.getElementById('search-mobile');
+  const clearSearchMobile = document.getElementById('clear-search-mobile');
+
+  const tbodyDesktop = document.getElementById('tbody-desktop');
+  const listMobile = document.getElementById('list-mobile');
+  const totalCountBadge = document.getElementById('total-count');
+  const toastEl = document.getElementById('toast');
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatRp(num) {
+    const n = Number(num) || 0;
+    return 'Rp ' + n.toLocaleString('id-ID');
+  }
+
+  let toastTimer;
+  function showToast(msg, type = 'success') {
+    toastEl.textContent = msg;
+    toastEl.className = `fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full text-sm font-medium text-white shadow-lg transition-all ${
+      type === 'error' ? 'bg-red-600' : 'bg-emerald-700'
+    }`;
+    toastEl.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+  }
+
+  function setFormMobileOpen(open) {
+    if (window.innerWidth >= 768) {
+      formWrapper.classList.remove('hidden');
+      return;
+    }
+    if (open) {
+      formWrapper.classList.remove('hidden');
+      toggleFormIcon.textContent = 'Sembunyikan';
+      inputNama.focus();
+    } else {
+      formWrapper.classList.add('hidden');
+      toggleFormIcon.textContent = 'Tampilkan';
+    }
+  }
+
+  async function cekSesi() {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (session) {
+      loginView.classList.add('hidden');
+      appView.classList.remove('hidden');
+      await muatBarang();
+    } else {
+      appView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+    }
+  }
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    loginError.classList.add('hidden');
+    btnLogin.disabled = true;
+    btnLogin.textContent = 'Memeriksa...';
+
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: loginEmail.value.trim(),
+      password: loginPassword.value
+    });
+
+    btnLogin.disabled = false;
+    btnLogin.textContent = 'Masuk';
+
+    if (error) {
+      loginError.textContent = 'Email atau password salah.';
+      loginError.classList.remove('hidden');
+      return;
+    }
+    loginForm.reset();
+    showToast('Login berhasil!');
+    cekSesi();
+  });
+
+  async function doLogout() {
+    await supabaseClient.auth.signOut();
+    daftarBarang = [];
+    renderBarang();
+    showToast('Anda sudah keluar.');
+    cekSesi();
+  }
+  btnLogoutDesktop.addEventListener('click', doLogout);
+  btnLogoutMobile.addEventListener('click', doLogout);
+
+  async function muatBarang() {
+    const { data, error } = await supabaseClient
+      .from(cfg.TABLE_BARANG)
+      .select(`id, ${cfg.COL_NAMA}, ${cfg.COL_MODAL}, ${cfg.COL_JUAL}`)
+      .order(cfg.COL_NAMA, { ascending: true });
+
+    if (error) {
+      showToast('Gagal memuat data barang.', 'error');
+      return;
+    }
+    daftarBarang = data || [];
+    renderBarang();
+  }
+
+  function renderBarang() {
+    const q = searchQuery.toLowerCase().trim();
+    const filtered = q
+      ? daftarBarang.filter((item) =>
+          String(item[cfg.COL_NAMA] || '').toLowerCase().includes(q)
+        )
+      : daftarBarang;
+
+    totalCountBadge.textContent = filtered.length;
+    tbodyDesktop.innerHTML = '';
+    listMobile.innerHTML = '';
+
+    if (filtered.length === 0) {
+      tbodyDesktop.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-400">Belum ada data barang.</td></tr>`;
+      listMobile.innerHTML = `<div class="bg-white rounded-xl border border-gray-200 p-6 text-center text-sm text-gray-400">Belum ada data barang.</div>`;
+      return;
+    }
+
+    const fragDesktop = document.createDocumentFragment();
+    const fragMobile = document.createDocumentFragment();
+
+    filtered.forEach((item) => {
+      const nama = item[cfg.COL_NAMA] || '';
+      const modal = Number(item[cfg.COL_MODAL]) || 0;
+      const jual = Number(item[cfg.COL_JUAL]) || 0;
+      const untung = jual - modal;
+
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-emerald-50/40 transition-colors border-b border-gray-100 last:border-0';
+      tr.innerHTML = `
+        <td class="px-5 py-3.5 font-medium text-gray-800">${esc(nama)}</td>
+        <td class="px-5 py-3.5 text-gray-600">${formatRp(modal)}</td>
+        <td class="px-5 py-3.5 font-semibold text-emerald-700">${formatRp(jual)}</td>
+        <td class="px-5 py-3.5 font-medium ${untung >= 0 ? 'text-emerald-600' : 'text-red-600'}">${formatRp(untung)}</td>
+        <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
+          <button type="button" data-action="edit" data-id="${esc(item.id)}" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100">Edit</button>
+          <button type="button" data-action="delete" data-id="${esc(item.id)}" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-red-50 text-red-600 hover:bg-red-100">Hapus</button>
+        </td>
+      `;
+      fragDesktop.appendChild(tr);
+
+      const card = document.createElement('div');
+      card.className = 'bg-white rounded-xl border border-gray-200 px-4 py-3 flex items-center justify-between gap-3 shadow-sm';
+      card.innerHTML = `
+        <div class="min-w-0 flex-1">
+          <div class="font-semibold text-gray-800 text-sm truncate">${esc(nama)}</div>
+          <div class="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs">
+            <span class="text-gray-500">Modal: ${formatRp(modal)}</span>
+            <span class="text-emerald-700 font-semibold">Jual: ${formatRp(jual)}</span>
+            <span class="${untung >= 0 ? 'text-emerald-600' : 'text-red-600'}">Untung: ${formatRp(untung)}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-action="edit" data-id="${esc(item.id)}" aria-label="Edit" class="p-2 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+          </button>
+          <button type="button" data-action="delete" data-id="${esc(item.id)}" aria-label="Hapus" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      `;
+      fragMobile.appendChild(card);
+    });
+
+    tbodyDesktop.appendChild(fragDesktop);
+    listMobile.appendChild(fragMobile);
+  }
+
+  function handleAksiKlik(e) {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+    const id = btn.dataset.id;
+    const item = daftarBarang.find((x) => String(x.id) === String(id));
+    if (!item) return;
+
+    if (action === 'edit') {
+      editId = item.id;
+      inputNama.value = item[cfg.COL_NAMA] || '';
+      inputModal.value = item[cfg.COL_MODAL] ?? '';
+      inputJual.value = item[cfg.COL_JUAL] ?? '';
+      formTitle.textContent = 'Edit Barang';
+      btnSubmitBarang.textContent = 'Simpan Perubahan';
+      btnBatalEdit.classList.remove('hidden');
+      setFormMobileOpen(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (action === 'delete') {
+      hapusBarang(item);
+    }
+  }
+  tbodyDesktop.addEventListener('click', handleAksiKlik);
+  listMobile.addEventListener('click', handleAksiKlik);
+
+  function resetFormBarang() {
+    editId = null;
+    formBarang.reset();
+    formTitle.textContent = 'Tambah Barang Baru';
+    btnSubmitBarang.textContent = '+ Tambah';
+    btnBatalEdit.classList.add('hidden');
+  }
+  btnBatalEdit.addEventListener('click', resetFormBarang);
+
+  formBarang.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nama = inputNama.value.trim();
+    const modal = Number(inputModal.value);
+    const jual = Number(inputJual.value);
+
+    if (!nama || Number.isNaN(modal) || modal < 0 || Number.isNaN(jual) || jual < 0) {
+      showToast('Isi nama barang dan harga dengan benar.', 'error');
+      return;
+    }
+
+    const payload = {
+      [cfg.COL_NAMA]: nama,
+      [cfg.COL_MODAL]: modal,
+      [cfg.COL_JUAL]: jual
+    };
+
+    btnSubmitBarang.disabled = true;
+    let error;
+
+    if (editId !== null) {
+      ({ error } = await supabaseClient.from(cfg.TABLE_BARANG).update(payload).eq('id', editId));
+    } else {
+      ({ error } = await supabaseClient.from(cfg.TABLE_BARANG).insert([payload]));
+    }
+    btnSubmitBarang.disabled = false;
+
+    if (error) {
+      showToast('Gagal menyimpan barang.', 'error');
+      return;
+    }
+
+    showToast(editId !== null ? 'Barang diperbarui.' : 'Barang ditambahkan.');
+    resetFormBarang();
+    if (window.innerWidth < 768) setFormMobileOpen(false);
+    await muatBarang();
+  });
+
+  async function hapusBarang(item) {
+    if (!confirm(`Hapus "${item[cfg.COL_NAMA]}"?`)) return;
+    const { error } = await supabaseClient.from(cfg.TABLE_BARANG).delete().eq('id', item.id);
+    if (error) {
+      showToast('Gagal menghapus barang.', 'error');
+      return;
+    }
+    showToast('Barang dihapus.');
+    await muatBarang();
+  }
+
+  function syncSearch(val) {
+    searchQuery = val;
+    if (searchDesktop.value !== val) searchDesktop.value = val;
+    if (searchMobile.value !== val) searchMobile.value = val;
+    clearSearchMobile.classList.toggle('hidden', !val);
+    renderBarang();
+  }
+  searchDesktop.addEventListener('input', (e) => syncSearch(e.target.value));
+  searchMobile.addEventListener('input', (e) => syncSearch(e.target.value));
+  clearSearchMobile.addEventListener('click', () => syncSearch(''));
+
+  toggleFormBtn.addEventListener('click', () => {
+    setFormMobileOpen(formWrapper.classList.contains('hidden'));
+  });
+  fabTambah.addEventListener('click', () => {
+    setFormMobileOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  cekSesi();
+})();
