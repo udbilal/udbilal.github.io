@@ -124,26 +124,37 @@
   btnLogoutDesktop.addEventListener('click', doLogout);
   btnLogoutMobile.addEventListener('click', doLogout);
 
+  // Gabungkan barang_public (nama, jual) + barang_private (modal) berdasarkan id
   async function muatBarang() {
-    const { data, error } = await supabaseClient
-      .from(cfg.TABLE_BARANG)
-      .select(`id, ${cfg.COL_NAMA}, ${cfg.COL_MODAL}, ${cfg.COL_JUAL}`)
-      .order(cfg.COL_NAMA, { ascending: true });
+    const [resPub, resPriv] = await Promise.all([
+      supabaseClient.from('barang_public').select('id, nama, jual').order('nama', { ascending: true }),
+      supabaseClient.from('barang_private').select('id, modal')
+    ]);
 
-    if (error) {
-      showToast('Gagal memuat data barang.', 'error');
+    if (resPub.error) {
+      showToast('Gagal memuat barang_public.', 'error');
       return;
     }
-    daftarBarang = data || [];
+
+    const modalMap = new Map();
+    if (!resPriv.error && Array.isArray(resPriv.data)) {
+      resPriv.data.forEach((p) => modalMap.set(String(p.id), Number(p.modal) || 0));
+    }
+
+    daftarBarang = (resPub.data || []).map((item) => ({
+      id: String(item.id),
+      nama: item.nama || '',
+      jual: Number(item.jual) || 0,
+      modal: modalMap.has(String(item.id)) ? modalMap.get(String(item.id)) : 0
+    }));
+
     renderBarang();
   }
 
   function renderBarang() {
     const q = searchQuery.toLowerCase().trim();
     const filtered = q
-      ? daftarBarang.filter((item) =>
-          String(item[cfg.COL_NAMA] || '').toLowerCase().includes(q)
-        )
+      ? daftarBarang.filter((item) => item.nama.toLowerCase().includes(q))
       : daftarBarang;
 
     totalCountBadge.textContent = filtered.length;
@@ -160,17 +171,14 @@
     const fragMobile = document.createDocumentFragment();
 
     filtered.forEach((item) => {
-      const nama = item[cfg.COL_NAMA] || '';
-      const modal = Number(item[cfg.COL_MODAL]) || 0;
-      const jual = Number(item[cfg.COL_JUAL]) || 0;
-      const untung = jual - modal;
+      const untung = item.jual - item.modal;
 
       const tr = document.createElement('tr');
       tr.className = 'hover:bg-emerald-50/40 transition-colors border-b border-gray-100 last:border-0';
       tr.innerHTML = `
-        <td class="px-5 py-3.5 font-medium text-gray-800">${esc(nama)}</td>
-        <td class="px-5 py-3.5 text-gray-600">${formatRp(modal)}</td>
-        <td class="px-5 py-3.5 font-semibold text-emerald-700">${formatRp(jual)}</td>
+        <td class="px-5 py-3.5 font-medium text-gray-800">${esc(item.nama)}</td>
+        <td class="px-5 py-3.5 text-gray-600">${formatRp(item.modal)}</td>
+        <td class="px-5 py-3.5 font-semibold text-emerald-700">${formatRp(item.jual)}</td>
         <td class="px-5 py-3.5 font-medium ${untung >= 0 ? 'text-emerald-600' : 'text-red-600'}">${formatRp(untung)}</td>
         <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
           <button type="button" data-action="edit" data-id="${esc(item.id)}" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100">Edit</button>
@@ -183,10 +191,10 @@
       card.className = 'bg-white rounded-xl border border-gray-200 px-4 py-3 flex items-center justify-between gap-3 shadow-sm';
       card.innerHTML = `
         <div class="min-w-0 flex-1">
-          <div class="font-semibold text-gray-800 text-sm truncate">${esc(nama)}</div>
+          <div class="font-semibold text-gray-800 text-sm truncate">${esc(item.nama)}</div>
           <div class="mt-1 flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs">
-            <span class="text-gray-500">Modal: ${formatRp(modal)}</span>
-            <span class="text-emerald-700 font-semibold">Jual: ${formatRp(jual)}</span>
+            <span class="text-gray-500">Modal: ${formatRp(item.modal)}</span>
+            <span class="text-emerald-700 font-semibold">Jual: ${formatRp(item.jual)}</span>
             <span class="${untung >= 0 ? 'text-emerald-600' : 'text-red-600'}">Untung: ${formatRp(untung)}</span>
           </div>
         </div>
@@ -211,14 +219,14 @@
     if (!btn) return;
     const action = btn.dataset.action;
     const id = btn.dataset.id;
-    const item = daftarBarang.find((x) => String(x.id) === String(id));
+    const item = daftarBarang.find((x) => x.id === String(id));
     if (!item) return;
 
     if (action === 'edit') {
       editId = item.id;
-      inputNama.value = item[cfg.COL_NAMA] || '';
-      inputModal.value = item[cfg.COL_MODAL] ?? '';
-      inputJual.value = item[cfg.COL_JUAL] ?? '';
+      inputNama.value = item.nama;
+      inputModal.value = item.modal;
+      inputJual.value = item.jual;
       formTitle.textContent = 'Edit Barang';
       btnSubmitBarang.textContent = 'Simpan Perubahan';
       btnBatalEdit.classList.remove('hidden');
@@ -245,29 +253,32 @@
     const nama = inputNama.value.trim();
     const modal = Number(inputModal.value);
     const jual = Number(inputJual.value);
+    const tgl = new Date().toISOString().slice(0, 10);
 
     if (!nama || Number.isNaN(modal) || modal < 0 || Number.isNaN(jual) || jual < 0) {
       showToast('Isi nama barang dan harga dengan benar.', 'error');
       return;
     }
 
-    const payload = {
-      [cfg.COL_NAMA]: nama,
-      [cfg.COL_MODAL]: modal,
-      [cfg.COL_JUAL]: jual
-    };
-
     btnSubmitBarang.disabled = true;
-    let error;
+    const idTarget = editId !== null ? editId : 'BRG-' + Date.now();
 
-    if (editId !== null) {
-      ({ error } = await supabaseClient.from(cfg.TABLE_BARANG).update(payload).eq('id', editId));
-    } else {
-      ({ error } = await supabaseClient.from(cfg.TABLE_BARANG).insert([payload]));
-    }
+    const [resPub, resPriv] = await Promise.all([
+      supabaseClient.from('barang_public').upsert({
+        id: idTarget,
+        nama,
+        jual,
+        tanggal_update: tgl
+      }),
+      supabaseClient.from('barang_private').upsert({
+        id: idTarget,
+        modal
+      })
+    ]);
+
     btnSubmitBarang.disabled = false;
 
-    if (error) {
+    if (resPub.error || resPriv.error) {
       showToast('Gagal menyimpan barang.', 'error');
       return;
     }
@@ -279,9 +290,12 @@
   });
 
   async function hapusBarang(item) {
-    if (!confirm(`Hapus "${item[cfg.COL_NAMA]}"?`)) return;
-    const { error } = await supabaseClient.from(cfg.TABLE_BARANG).delete().eq('id', item.id);
-    if (error) {
+    if (!confirm(`Hapus "${item.nama}"?`)) return;
+    const [resPriv, resPub] = await Promise.all([
+      supabaseClient.from('barang_private').delete().eq('id', item.id),
+      supabaseClient.from('barang_public').delete().eq('id', item.id)
+    ]);
+    if (resPriv.error || resPub.error) {
       showToast('Gagal menghapus barang.', 'error');
       return;
     }
