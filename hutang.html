@@ -357,6 +357,255 @@ button:disabled{opacity:.55;cursor:not-allowed}
       }
     }
   </style>
+
+  <style id="ub-mobile-shell-style">
+    html body #ub-mobile-header,
+    html body #ub-mobile-bottom-nav {
+      display: none !important;
+    }
+
+    @media (max-width: 767px) {
+      html {
+        overflow-x: clip !important;
+      }
+      html body {
+        padding: 0 12px calc(96px + env(safe-area-inset-bottom, 0px)) 12px !important;
+        margin: 0 !important;
+        overflow-x: clip !important;
+        box-sizing: border-box !important;
+      }
+      html body div.wrap,
+      html body div.container {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Header hijau full-bleed seragam dengan dashboard.html */
+      html body #ub-mobile-header {
+        display: block !important;
+        width: calc(100% + 24px) !important;
+        margin: 0 -12px 14px -12px !important;
+        padding: 16px 16px !important;
+        background: linear-gradient(135deg, #065f46 0%, #059669 60%, #10b981 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 0 0 16px 16px !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+        box-sizing: border-box !important;
+      }
+      html body #ub-mobile-header .ub-mh-row {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+      }
+      html body #ub-mobile-header .ub-mh-title-wrap {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+      }
+      html body #ub-mobile-header h1 {
+        margin: 0 !important;
+        font-size: 18px !important;
+        line-height: 1.25 !important;
+        font-weight: 700 !important;
+        color: #ffffff !important;
+        letter-spacing: 0 !important;
+      }
+      html body #ub-mobile-header .ub-mh-badge {
+        display: inline-block !important;
+        font-size: 10px !important;
+        line-height: 1.2 !important;
+        font-weight: 700 !important;
+        background: #fcd34d !important;
+        color: #451a03 !important;
+        padding: 2px 6px !important;
+        border-radius: 4px !important;
+      }
+      html body #ub-mobile-header .ub-mh-sub {
+        margin: 2px 0 0 0 !important;
+        font-size: 12px !important;
+        line-height: 1.3 !important;
+        color: #d1fae5 !important;
+      }
+      html body #ub-mobile-header #btn-logout-mobile-ub {
+        appearance: none !important;
+        border: none !important;
+        cursor: pointer !important;
+        padding: 6px 12px !important;
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+        font-weight: 600 !important;
+        border-radius: 8px !important;
+        background: rgba(255, 255, 255, 0.2) !important;
+        color: #ffffff !important;
+        white-space: nowrap !important;
+      }
+      html body #ub-mobile-header #btn-logout-mobile-ub:active {
+        background: rgba(255, 255, 255, 0.3) !important;
+      }
+      html body #ub-mobile-header #btn-logout-mobile-ub:disabled {
+        opacity: 0.65 !important;
+      }
+
+      /* Sembunyikan header lama di hutang.html */
+      html body div.note-header {
+        display: none !important;
+      }
+
+      /* Ubah .sales-header di terjual.html jadi toolbar putih rapi */
+      html body div.sales-header {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #111827 !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 14px !important;
+        padding: 10px 12px !important;
+        margin: 0 0 12px 0 !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        box-sizing: border-box !important;
+      }
+      html body div.sales-header > div.header-main {
+        order: 1 !important;
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: auto !important;
+      }
+      html body div.sales-header > div.header-main h1,
+      html body div.sales-header .btn-back,
+      html body div.sales-header .badge-toko {
+        display: none !important;
+      }
+      html body div.sales-header > div.top-nav {
+        order: 2 !important;
+        display: flex !important;
+        align-items: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: auto !important;
+      }
+      html body div.sales-header .tgl-wrap {
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      html body div.sales-header #inputTanggal {
+        background: #f9fafb !important;
+        color: #111827 !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 10px !important;
+        padding: 6px 8px !important;
+        font-size: 13px !important;
+        width: auto !important;
+        max-width: 155px !important;
+        margin: 0 !important;
+      }
+      html body div.sales-header #labelHari,
+      html body div.sales-header .hari-badge {
+        background: #d1fae5 !important;
+        color: #065f46 !important;
+        border: 1px solid #a7f3d0 !important;
+        border-radius: 999px !important;
+        padding: 5px 10px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        line-height: 1.1 !important;
+        white-space: nowrap !important;
+      }
+      html body div.sales-header .btn-csv {
+        background: #fcd34d !important;
+        color: #451a03 !important;
+        border: 1px solid #f59e0b !important;
+        border-radius: 10px !important;
+        padding: 7px 10px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+
+      /* Bottom Tab Bar seragam dengan dashboard.html */
+      html body #ub-mobile-bottom-nav {
+        display: block !important;
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        background: #ffffff !important;
+        border-top: 1px solid #e5e7eb !important;
+        z-index: 30 !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+        box-sizing: border-box !important;
+      }
+      html body #ub-mobile-bottom-nav .ub-bnav-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        height: 64px !important;
+        align-items: center !important;
+      }
+      html body #ub-mobile-bottom-nav a.ub-bnav-item {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        text-decoration: none !important;
+        color: #6b7280 !important;
+        font-weight: 500 !important;
+        height: 100% !important;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html body #ub-mobile-bottom-nav a.ub-bnav-item.active {
+        color: #047857 !important;
+        font-weight: 600 !important;
+      }
+      html body #ub-mobile-bottom-nav a.ub-bnav-item svg {
+        width: 20px !important;
+        height: 20px !important;
+        display: block !important;
+        flex-shrink: 0 !important;
+      }
+      html body #ub-mobile-bottom-nav a.ub-bnav-item span.ub-bnav-label {
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+        margin-top: 2px !important;
+      }
+      html body #ub-mobile-bottom-nav a.ub-bnav-fab {
+        color: #059669 !important;
+      }
+      html body #ub-mobile-bottom-nav .ub-bnav-circle {
+        width: 36px !important;
+        height: 36px !important;
+        border-radius: 9999px !important;
+        background: #059669 !important;
+        color: #ffffff !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16) !important;
+      }
+      html body #ub-mobile-bottom-nav a.ub-bnav-fab span.ub-bnav-label {
+        font-size: 10px !important;
+        font-weight: 600 !important;
+        margin-top: 2px !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
@@ -403,6 +652,43 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </div>
 
 <div class="wrap butuh-login">
+
+  <header id="ub-mobile-header">
+    <div class="ub-mh-row">
+      <div>
+        <div class="ub-mh-title-wrap">
+          <h1>UD. BILAL</h1>
+          <span class="ub-mh-badge">ADMIN</span>
+        </div>
+        <p class="ub-mh-sub">Catatan Hutang</p>
+      </div>
+      <button id="btn-logout-mobile-ub" type="button">Logout</button>
+    </div>
+  </header>
+
+  <nav id="ub-mobile-bottom-nav" aria-label="Navigasi bawah">
+    <div class="ub-bnav-grid">
+      <a href="dashboard.html" class="ub-bnav-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="ub-bnav-label">Beranda</span>
+      </a>
+      <a href="dashboard.html" class="ub-bnav-item ub-bnav-fab">
+        <div class="ub-bnav-circle">
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        </div>
+        <span class="ub-bnav-label">Barang</span>
+      </a>
+      <a href="hutang.html" class="ub-bnav-item active">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span class="ub-bnav-label">Hutang</span>
+      </a>
+      <a href="terjual.html" class="ub-bnav-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        <span class="ub-bnav-label">Penjualan</span>
+      </a>
+    </div>
+  </nav>
+
   <!-- Header Hijau UD. BILAL -->
   <div class="note-header">
     <div class="top-nav">
@@ -1140,6 +1426,35 @@ pantauAdmin(async allowed => {
 
   bersihkanAtributList();
   muatKatalog();
+})();
+</script>
+
+<script id="ub-mobile-shell-js">
+(() => {
+  const btn = document.getElementById('btn-logout-mobile-ub');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    if (btn.disabled) return;
+    if (!confirm('Keluar dari akun Admin?')) return;
+    btn.disabled = true;
+    btn.textContent = 'Keluar...';
+    try {
+      if (typeof db === 'undefined' || !db.auth) {
+        throw new Error('Koneksi sesi belum siap.');
+      }
+      const { error } = await db.auth.signOut();
+      if (error) throw error;
+      if (typeof _adminCache !== 'undefined') {
+        _adminCache = null;
+        _adminCacheAt = 0;
+      }
+      window.location.replace('index.html');
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = 'Logout';
+      alert('Gagal logout: ' + (e && e.message ? e.message : 'Coba lagi.'));
+    }
+  });
 })();
 </script>
 </body>
