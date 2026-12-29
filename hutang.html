@@ -1309,6 +1309,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
       }
     }
   </style>
+
+  <style id="ub-gate-spinner-style">
+    .ub-gate-spin {
+      width: 30px;
+      height: 30px;
+      margin: 0 auto 8px auto;
+      border: 3px solid #d1fae5;
+      border-top-color: #059669;
+      border-radius: 9999px;
+      animation: ubGateSpin 0.75s linear infinite;
+    }
+    @keyframes ubGateSpin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
 </head>
 <body>
 
@@ -1338,13 +1353,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <div id="gateNote">
   <div class="box">
-    <div id="gateChecking">
-      <div style="font-size:36px;margin-bottom:8px">🔒</div>
+    <div id="gateChecking"><div class="ub-gate-spin"></div><div>Memeriksa sesi admin...</div></div>
       <b style="font-size:16px;color:#166534">Memeriksa Sesi Admin...</b>
       <p style="font-size:13px;color:#6b7280;margin:6px 0 0">Mohon tunggu sebentar</p>
     </div>
     <div id="gateForm" style="display:none;text-align:left">
-      <p style="font-weight:900;text-align:center;margin:0 0 4px;font-size:18px;color:#166534">🔑 Login Admin</p>
+      <p style="font-weight:900;text-align:center;margin:0 0 4px;font-size:18px;color:#166534">Memuat sesi...</p>
       <p style="font-size:13px;color:#6b7280;text-align:center;margin:0 0 14px">Catatan hutang khusus pemilik UD. BILAL</p>
       <input id="gateEmail" type="email" placeholder="Email Admin" autocomplete="username">
       <input id="gatePass" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')gateMasuk()">
@@ -2373,5 +2387,36 @@ pantauAdmin(async allowed => {
   }
 })();
 </script>
-</body>
+<script id="ub-tab-loader-js">
+(() => {
+  const el = document.getElementById('ub-tab-loader');
+  if (!el) return;
+  let done = false;
+  function hideLoader() {
+    if (done) return;
+    done = true;
+    el.classList.add('is-done');
+    setTimeout(() => { if (el && el.parentNode) el.remove(); }, 220);
+  }
+  const gate = document.getElementById('gateNote');
+  const checkGate = () => {
+    if (!gate) return false;
+    const style = window.getComputedStyle(gate);
+    return style.display === 'none' || style.visibility === 'hidden';
+  };
+  if (checkGate()) {
+    hideLoader();
+    return;
+  }
+  const obs = new MutationObserver(() => {
+    if (checkGate()) {
+      obs.disconnect();
+      hideLoader();
+    }
+  });
+  obs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });
+  window.addEventListener('load', () => setTimeout(hideLoader, 1200), { once: true });
+  setTimeout(hideLoader, 5000);
+})();
+</script></body>
 </html>
