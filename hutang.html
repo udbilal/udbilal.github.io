@@ -606,6 +606,150 @@ button:disabled{opacity:.55;cursor:not-allowed}
       }
     }
   </style>
+
+  <style id="ub-fab-modal-style">
+    html body .ub-modal-close,
+    html body .ub-modal-date-info {
+      display: none !important;
+    }
+
+    @media (max-width: 767px) {
+      html body.ub-modal-locked {
+        overflow: hidden !important;
+      }
+
+      /* Samakan gaya tombol bulat + dengan tab link bawah */
+      html body #ub-mobile-bottom-nav button.ub-bnav-fab {
+        appearance: none !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        height: 100% !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: #059669 !important;
+        font-family: inherit !important;
+        cursor: pointer !important;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html body #ub-mobile-bottom-nav button.ub-bnav-fab .ub-bnav-circle {
+        width: 36px !important;
+        height: 36px !important;
+        border-radius: 9999px !important;
+        background: #059669 !important;
+        color: #ffffff !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16) !important;
+      }
+      html body #ub-mobile-bottom-nav button.ub-bnav-fab svg {
+        width: 20px !important;
+        height: 20px !important;
+        display: block !important;
+        flex-shrink: 0 !important;
+      }
+      html body #ub-mobile-bottom-nav button.ub-bnav-fab span.ub-bnav-label {
+        font-size: 10px !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
+        margin-top: 2px !important;
+      }
+
+      /* Form utama disembunyikan di HP sampai tombol + ditekan */
+      html body div.note-left:not(.ub-modal-open),
+      html body div.pos-left:not(.ub-modal-open) {
+        display: none !important;
+      }
+
+      /* Backdrop pop-up modal */
+      html body div.note-left.ub-modal-open,
+      html body div.pos-left.ub-modal-open {
+        display: flex !important;
+        position: fixed !important;
+        inset: 0 !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        z-index: 50 !important;
+        background: rgba(0, 0, 0, 0.5) !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        padding: 16px 12px !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Kartu di dalam pop-up */
+      html body div.note-left.ub-modal-open > .card,
+      html body div.pos-left.ub-modal-open > .card {
+        position: relative !important;
+        width: 100% !important;
+        max-width: 460px !important;
+        max-height: calc(100vh - 32px) !important;
+        max-height: calc(100dvh - 32px) !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        margin: auto 0 !important;
+        box-sizing: border-box !important;
+        box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25) !important;
+      }
+
+      html body div.note-left.ub-modal-open > .card .card-title,
+      html body div.pos-left.ub-modal-open > .card .form-title {
+        padding-right: 40px !important;
+      }
+
+      html body div.note-left.ub-modal-open .ub-modal-close,
+      html body div.pos-left.ub-modal-open .ub-modal-close {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        position: absolute !important;
+        top: 12px !important;
+        right: 12px !important;
+        width: 32px !important;
+        height: 32px !important;
+        border: none !important;
+        border-radius: 9999px !important;
+        background: #f3f4f6 !important;
+        color: #374151 !important;
+        font-size: 20px !important;
+        line-height: 1 !important;
+        font-weight: 600 !important;
+        padding: 0 !important;
+        cursor: pointer !important;
+        z-index: 2 !important;
+      }
+      html body div.note-left.ub-modal-open .ub-modal-close:active,
+      html body div.pos-left.ub-modal-open .ub-modal-close:active {
+        background: #e5e7eb !important;
+      }
+
+      /* Pill info tanggal aktif di pop-up Penjualan */
+      html body div.pos-left.ub-modal-open .ub-modal-date-info {
+        display: inline-flex !important;
+        align-items: center !important;
+        background: #ecfdf5 !important;
+        color: #065f46 !important;
+        border: 1px solid #a7f3d0 !important;
+        border-radius: 999px !important;
+        padding: 4px 10px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        margin: 0 0 10px 0 !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
@@ -672,12 +816,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         <span class="ub-bnav-label">Beranda</span>
       </a>
-      <a href="dashboard.html" class="ub-bnav-item ub-bnav-fab">
+      <button id="ub-fab-action" type="button" class="ub-bnav-item ub-bnav-fab" aria-label="Tambah Hutang">
         <div class="ub-bnav-circle">
           <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
         </div>
-        <span class="ub-bnav-label">Barang</span>
-      </a>
+        <span class="ub-bnav-label">Hutang</span>
+      </button>
       <a href="hutang.html" class="ub-bnav-item active">
         <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         <span class="ub-bnav-label">Hutang</span>
@@ -701,6 +845,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <!-- Kolom Kiri: Form Tambah Hutang -->
     <div class="note-left">
       <div class="card">
+        <button type="button" id="ub-close-hutang-modal" class="ub-modal-close" aria-label="Tutup">&times;</button>
         <div class="card-title">📝 Tambah Catatan Hutang</div>
         <div class="grid">
           <input id="nama" placeholder="Nama pelanggan" autocomplete="off" style="grid-column:1 / -1">
@@ -1009,6 +1154,7 @@ function simpan() {
       document.getElementById('nama').value = '';
       resetFormBarang();
       setDefaultWaktu('tgl', 'tglJam');
+      if (window.ubCloseHutangModal) window.ubCloseHutangModal(true);
     }
   );
 }
@@ -1280,7 +1426,7 @@ pantauAdmin(async allowed => {
 
 <style id="ub-custom-dd-style">
   #ubBarangDropdown {
-    position: absolute;
+    position: fixed;
     z-index: 9999;
     background: #ffffff;
     border: 1px solid #d1d5db;
@@ -1340,9 +1486,38 @@ pantauAdmin(async allowed => {
 
   function posisikanDropdown(inp) {
     const r = inp.getBoundingClientRect();
-    dd.style.left = (r.left + window.scrollX) + 'px';
-    dd.style.top = (r.bottom + window.scrollY + 4) + 'px';
-    dd.style.width = r.width + 'px';
+    const vv = window.visualViewport;
+    const vh = vv ? vv.height : window.innerHeight;
+    const vw = window.innerWidth;
+    if (r.bottom < 0 || r.top > vh) {
+      sembunyikanDropdown();
+      return;
+    }
+    const w = Math.min(Math.max(160, r.width), vw - 16);
+    dd.style.width = w + 'px';
+    dd.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + 'px';
+    const ruangBawah = vh - r.bottom - 10;
+    const ruangAtas = r.top - 10;
+    if (ruangBawah < 130 && ruangAtas > ruangBawah) {
+      dd.style.maxHeight = Math.max(96, Math.min(220, ruangAtas)) + 'px';
+      dd.style.top = 'auto';
+      dd.style.bottom = Math.max(8, window.innerHeight - r.top + 4) + 'px';
+    } else {
+      dd.style.maxHeight = Math.max(110, Math.min(240, ruangBawah > 60 ? ruangBawah : 200)) + 'px';
+      dd.style.bottom = 'auto';
+      dd.style.top = Math.max(8, r.bottom + 4) + 'px';
+    }
+  }
+  window.ubHideBarangDropdown = sembunyikanDropdown;
+  document.addEventListener('scroll', (e) => {
+    if (!activeInput || dd.style.display !== 'block') return;
+    if (e.target === dd || dd.contains(e.target)) return;
+    posisikanDropdown(activeInput);
+  }, true);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      if (activeInput && dd.style.display === 'block') posisikanDropdown(activeInput);
+    });
   }
 
   function sembunyikanDropdown() {
@@ -1455,6 +1630,70 @@ pantauAdmin(async allowed => {
       alert('Gagal logout: ' + (e && e.message ? e.message : 'Coba lagi.'));
     }
   });
+})();
+</script>
+
+<script id="ub-fab-modal-js">
+(() => {
+  const panel = document.querySelector('div.note-left');
+  const card = panel ? panel.querySelector('.card') : null;
+  const fab = document.getElementById('ub-fab-action');
+  const closeBtn = document.getElementById('ub-close-hutang-modal');
+  const mqMobile = window.matchMedia('(max-width: 767px)');
+
+  if (!panel || !fab) return;
+
+  function openModal() {
+    if (!mqMobile.matches) return;
+    if (typeof boleh !== 'undefined' && !boleh) return;
+    panel.classList.add('ub-modal-open');
+    document.body.classList.add('ub-modal-locked');
+    if (card) card.scrollTop = 0;
+    const nama = document.getElementById('nama');
+    if (nama && !nama.value) {
+      setTimeout(() => {
+        if (panel.classList.contains('ub-modal-open')) {
+          try { nama.focus({ preventScroll: true }); } catch (_) {}
+        }
+      }, 80);
+    }
+  }
+
+  function closeModal(force) {
+    if (!force && typeof busy !== 'undefined' && busy) return;
+    if (typeof window.ubHideBarangDropdown === 'function') {
+      window.ubHideBarangDropdown();
+    } else {
+      const ddEl = document.getElementById('ubBarangDropdown');
+      if (ddEl) ddEl.style.display = 'none';
+    }
+    if (document.activeElement && panel.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    panel.classList.remove('ub-modal-open');
+    document.body.classList.remove('ub-modal-locked');
+  }
+
+  window.ubOpenHutangModal = openModal;
+  window.ubCloseHutangModal = closeModal;
+
+  fab.addEventListener('click', openModal);
+  if (closeBtn) closeBtn.addEventListener('click', () => closeModal(false));
+  panel.addEventListener('click', (e) => {
+    if (e.target === panel) closeModal(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && panel.classList.contains('ub-modal-open')) {
+      closeModal(false);
+    }
+  });
+  const onMqChange = () => {
+    if (!mqMobile.matches && panel.classList.contains('ub-modal-open')) {
+      closeModal(true);
+    }
+  };
+  if (mqMobile.addEventListener) mqMobile.addEventListener('change', onMqChange);
+  else if (mqMobile.addListener) mqMobile.addListener(onMqChange);
 })();
 </script>
 </body>
