@@ -244,14 +244,15 @@
 
         body.ub-desktop-shell-active > .wrap,
         body.ub-desktop-shell-active > main,
-        body.ub-desktop-shell-active > .page-wrap {
+        body.ub-desktop-shell-active > .page-wrap,
+        body.ub-desktop-shell-active > .container {
           position: relative;
           z-index: 1;
-          width: 100%;
-          max-width: 1040px;
-          margin: 24px auto !important;
-          padding: 0 24px 56px !important;
-          box-sizing: border-box;
+          width: 100% !important;
+          max-width: none !important;
+          margin: 0 !important;
+          padding: 24px 24px 56px !important;
+          box-sizing: border-box !important;
         }
 
         #ub-desktop-pass-modal {
