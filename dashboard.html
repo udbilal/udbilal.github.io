@@ -407,6 +407,8 @@
         font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
         -webkit-font-smoothing: antialiased !important;
         -moz-osx-font-smoothing: grayscale !important;
+        -webkit-text-size-adjust: 100% !important;
+        text-size-adjust: 100% !important;
         box-sizing: border-box !important;
       }
 
@@ -419,8 +421,10 @@
         z-index: 40 !important;
         background: #ffffff !important;
         border-top: 1px solid #e5e7eb !important;
+        padding: 0 !important;
         padding-bottom: env(safe-area-inset-bottom, 0px) !important;
-        font-size: 10px !important;
+        margin: 0 !important;
+        font-size: 11px !important;
         line-height: 1.2 !important;
       }
 
@@ -436,8 +440,11 @@
 
       html body nav.fixed.bottom-0 .grid > a,
       html body nav.fixed.bottom-0 .grid > button,
-      html body #ub-mobile-bottom-nav .ub-bnav-grid > a,
-      html body #ub-mobile-bottom-nav .ub-bnav-grid > button {
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > a.ub-bnav-item,
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > button.ub-bnav-item,
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > button.ub-bnav-fab,
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > button.ub-bnav-tab-saya {
+        position: relative !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
@@ -454,74 +461,97 @@
         border-radius: 0 !important;
         text-decoration: none !important;
         color: #6b7280 !important;
-        font-size: 10px !important;
+        font-size: 11px !important;
         line-height: 1.2 !important;
         font-weight: 500 !important;
+        letter-spacing: 0 !important;
         cursor: pointer !important;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html body nav.fixed.bottom-0 .grid > a::before,
+      html body nav.fixed.bottom-0 .grid > a::after,
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > a.ub-bnav-item::before,
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > a.ub-bnav-item::after {
+        display: none !important;
+        content: none !important;
       }
 
       html body nav.fixed.bottom-0 .grid > a.text-emerald-700,
-      html body #ub-mobile-bottom-nav .ub-bnav-grid > a.active {
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > a.ub-bnav-item.active {
         color: #047857 !important;
         font-weight: 600 !important;
+        background: transparent !important;
       }
 
       html body nav.fixed.bottom-0 .grid > a svg,
-      html body nav.fixed.bottom-0 .grid > button:not(#fab-tambah):not(.ub-bnav-fab) svg,
-      html body #ub-mobile-bottom-nav .ub-bnav-grid > a svg,
-      html body #ub-mobile-bottom-nav .ub-bnav-grid > button:not(.ub-bnav-fab) svg {
+      html body nav.fixed.bottom-0 .grid > button:not(#fab-tambah) svg,
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > a.ub-bnav-item svg,
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > button.ub-bnav-tab-saya svg {
         width: 20px !important;
         height: 20px !important;
         min-width: 20px !important;
         min-height: 20px !important;
+        display: block !important;
         flex-shrink: 0 !important;
         stroke-width: 2 !important;
+        transform: none !important;
       }
 
       html body nav.fixed.bottom-0 .grid > a span,
       html body nav.fixed.bottom-0 .grid > button span,
-      html body #ub-mobile-bottom-nav .ub-bnav-grid > a span,
-      html body #ub-mobile-bottom-nav .ub-bnav-grid > button span {
-        font-size: 10px !important;
+      html body nav.fixed.bottom-0 .grid > button#fab-tambah span,
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > a.ub-bnav-item span.ub-bnav-label,
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > button.ub-bnav-fab span.ub-bnav-label,
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > button.ub-bnav-tab-saya span.ub-bnav-label {
+        font-size: 11px !important;
         line-height: 1.2 !important;
         font-weight: inherit !important;
+        letter-spacing: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
         max-width: 100% !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
         white-space: nowrap !important;
+        transform: none !important;
       }
 
-      html body nav.fixed.bottom-0 .grid > #fab-tambah,
-      html body #ub-mobile-bottom-nav .ub-bnav-grid > button.ub-bnav-fab {
+      html body nav.fixed.bottom-0 .grid > button#fab-tambah,
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > button#ub-fab-action.ub-bnav-fab {
         color: #059669 !important;
         font-weight: 600 !important;
       }
-      html body nav.fixed.bottom-0 .grid > #fab-tambah > div,
-      html body #ub-mobile-bottom-nav .ub-bnav-grid > button.ub-bnav-fab .ub-bnav-circle {
+      html body nav.fixed.bottom-0 .grid > button#fab-tambah > div,
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > button#ub-fab-action.ub-bnav-fab .ub-bnav-circle {
         width: 40px !important;
         height: 40px !important;
         min-width: 40px !important;
         min-height: 40px !important;
         margin-top: -12px !important;
+        margin-bottom: 0 !important;
+        padding: 0 !important;
+        border: none !important;
         border-radius: 9999px !important;
         background: #059669 !important;
         color: #ffffff !important;
-        border: 3px solid #ffffff !important;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18) !important;
+        box-shadow: 0 0 0 3px #ffffff, 0 2px 6px rgba(0, 0, 0, 0.18) !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
+        flex-shrink: 0 !important;
       }
-      html body nav.fixed.bottom-0 .grid > #fab-tambah svg,
-      html body #ub-mobile-bottom-nav .ub-bnav-grid > button.ub-bnav-fab svg {
+      html body nav.fixed.bottom-0 .grid > button#fab-tambah svg,
+      html body #ub-mobile-bottom-nav .ub-bnav-grid > button#ub-fab-action.ub-bnav-fab svg {
         width: 20px !important;
         height: 20px !important;
         min-width: 20px !important;
         min-height: 20px !important;
         color: #ffffff !important;
+        display: block !important;
+        flex-shrink: 0 !important;
         stroke-width: 2.5 !important;
+        transform: none !important;
       }
     }
   </style>
