@@ -2,7 +2,7 @@
   const cfg = window.UB_CONFIG;
   const supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 
-  const PAGE_SIZE = 20;
+  const PAGE_SIZE = 10;
   let daftarBarang = [];
   let filteredList = [];
   let renderedCount = 0;
@@ -55,7 +55,7 @@
 
   const sentinel = document.createElement('div');
   sentinel.id = 'scroll-sentinel';
-  sentinel.className = 'py-3 text-center text-xs text-gray-400';
+  sentinel.className = 'py-4 min-h-[48px] flex items-center justify-center text-center text-xs text-gray-500';
   listMobile.parentNode.insertBefore(sentinel, listMobile.nextSibling);
 
   function esc(str) {
@@ -296,7 +296,7 @@
     if (entries[0].isIntersecting && renderedCount < filteredList.length) {
       appendNextBatch();
     }
-  }, { rootMargin: '180px' });
+  }, { rootMargin: '60px', threshold: 0.05 });
   observer.observe(sentinel);
 
   let scrollTick = false;
