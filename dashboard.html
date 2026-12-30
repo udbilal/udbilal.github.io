@@ -563,7 +563,7 @@
     min-height: 100vh !important;
   }
   #app-view > aside {
-    position: static !important;
+    position: relative !important;
     top: auto !important;
     height: auto !important;
     min-height: 100% !important;
@@ -571,12 +571,18 @@
     display: flex !important;
     flex-direction: column !important;
   }
+  #app-view > aside > .ub-aside-sticky {
+    position: sticky !important;
+    top: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
   #app-view > aside nav {
-    flex: 1 1 auto !important;
+    flex: 0 0 auto !important;
   }
   #app-view > aside > div:last-child,
-  #app-view > aside > .border-t {
-    margin-top: auto !important;
+  #app-view > aside .border-t {
+    margin-top: 0 !important;
   }
 }
 </style>
