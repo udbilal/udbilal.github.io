@@ -82,32 +82,3 @@ function pantauAdmin(onChange, onError) {
     }, 0);
   });
 }
-
-async function uploadFoto(file, namaFile) {
-  const { error } = await db.storage
-    .from('foto-produk')
-    .upload(namaFile, file, {
-      cacheControl: '3600',
-      contentType: file.type || 'image/jpeg',
-      upsert: false
-    });
-  if (error) throw new Error(error.message);
-
-  const { data } = db.storage
-    .from('foto-produk')
-    .getPublicUrl(namaFile);
-
-  return data.publicUrl;
-}
-
-async function hapusFoto(urlFoto) {
-  if (!urlFoto || !urlFoto.includes('/foto-produk/')) return;
-  const rawNama = urlFoto.split('/foto-produk/').pop().split('?')[0].split('#')[0];
-  let namaFile = '';
-  try { namaFile = decodeURIComponent(rawNama); }
-  catch { namaFile = rawNama; }
-  if (!namaFile) return;
-
-  const { error } = await db.storage.from('foto-produk').remove([namaFile]);
-  if (error) throw new Error(error.message);
-}

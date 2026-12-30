@@ -1831,7 +1831,7 @@
 </div>
 
 <script src="supabase.min.js"></script>
-<script src="toko-db.js?v=supa11"></script>
+<script src="toko-db.js?v=supa12"></script>
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxEm3AY2qe3BwkgE4QK5dJRd26a778aJRYNOokfiWZFy4O1-Wt2JIFjWLh1_xXbyecJBg/exec";
 
@@ -2494,36 +2494,5 @@
   }
 })();
 </script>
-<script id="ub-tab-loader-js">
-(() => {
-  const el = document.getElementById('ub-tab-loader');
-  if (!el) return;
-  let done = false;
-  function hideLoader() {
-    if (done) return;
-    done = true;
-    el.classList.add('is-done');
-    setTimeout(() => { if (el && el.parentNode) el.remove(); }, 220);
-  }
-  const gate = document.getElementById('gatePenjualan');
-  const checkGate = () => {
-    if (!gate) return false;
-    const style = window.getComputedStyle(gate);
-    return style.display === 'none' || style.visibility === 'hidden';
-  };
-  if (checkGate()) {
-    hideLoader();
-    return;
-  }
-  const obs = new MutationObserver(() => {
-    if (checkGate()) {
-      obs.disconnect();
-      hideLoader();
-    }
-  });
-  obs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });
-  window.addEventListener('load', () => setTimeout(hideLoader, 1200), { once: true });
-  setTimeout(hideLoader, 5000);
-})();
-</script></body>
+</body>
 </html>

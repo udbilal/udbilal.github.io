@@ -66,8 +66,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .b-lunas{background:#dcfce7;color:#15803d}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px}
 .actions button{width:100%;min-width:0;padding:10px 8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.btn-lunas{background:#16a34a;color:#fff}
-.btn-lunas:hover{background:#15803d}
+.btn-lunas{background:#059669;color:#fff}
+.btn-lunas:hover{background:#047857}
 .btn-edit{background:#dbeafe;color:#1d4ed8}
 .btn-edit:hover{background:#bfdbfe}
 .btn-del{background:#fee2e2;color:#b91c1c}
@@ -1657,7 +1657,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 
 <script src="supabase.min.js"></script>
-<script src="toko-db.js?v=supa11"></script>
+<script src="toko-db.js?v=supa12"></script>
 <script>
 const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 function wibSekarang() {
@@ -1699,11 +1699,6 @@ function hitungHari(tglAwal, tglAkhir) {
   return Math.max(0, Math.round((msB - msA) / 86400000));
 }
 
-function setDefaultWaktu(idTgl, idJam) {
-  const now = wibSekarang();
-  document.getElementById(idTgl).value = now.tanggal;
-  document.getElementById(idJam).value = now.jam;
-}
 
 function esc(str) {
   return String(str ?? '').replace(/[&<>"']/g, m => ({
@@ -1926,7 +1921,7 @@ function simpanEdit() {
   const ket = document.getElementById('editKet').value.trim();
   const status = document.getElementById('editStatus').value;
 
-  if (!nama || !Number.isFinite(jumlah) || jumlah === 0) return alert('Nama dan jumlah wajib diisi');
+  if (!nama || !Number.isFinite(jumlah) || jumlah <= 0) return alert('Nama wajib diisi dan jumlah harus lebih dari 0');
   if (!tanggal || !jam) return alert('Tanggal dan jam wajib diisi');
   simpanPerubahan(
     () => db.from('catatan_hutang').update({ nama, jumlah, tanggal, jam, ket, status }).eq('id', id),
@@ -2274,36 +2269,5 @@ pantauAdmin(async allowed => {
   }
 })();
 </script>
-<script id="ub-tab-loader-js">
-(() => {
-  const el = document.getElementById('ub-tab-loader');
-  if (!el) return;
-  let done = false;
-  function hideLoader() {
-    if (done) return;
-    done = true;
-    el.classList.add('is-done');
-    setTimeout(() => { if (el && el.parentNode) el.remove(); }, 220);
-  }
-  const gate = document.getElementById('gateNote');
-  const checkGate = () => {
-    if (!gate) return false;
-    const style = window.getComputedStyle(gate);
-    return style.display === 'none' || style.visibility === 'hidden';
-  };
-  if (checkGate()) {
-    hideLoader();
-    return;
-  }
-  const obs = new MutationObserver(() => {
-    if (checkGate()) {
-      obs.disconnect();
-      hideLoader();
-    }
-  });
-  obs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });
-  window.addEventListener('load', () => setTimeout(hideLoader, 1200), { once: true });
-  setTimeout(hideLoader, 5000);
-})();
-</script></body>
+</body>
 </html>
