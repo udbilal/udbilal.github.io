@@ -1593,8 +1593,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
         <div class="card-title">📝 Tambah Catatan Hutang</div>
         <div class="grid">
           <input id="nama" placeholder="Nama pelanggan" autocomplete="off" style="grid-column:1 / -1">
-          <input id="tgl" type="date">
-          <input id="tglJam" type="time">
         </div>
 
         <div id="daftarBarangHutang"></div>
@@ -1791,7 +1789,6 @@ function resetFormBarang() {
   elTotalFormHutang.textContent = 'Rp 0';
 }
 
-setDefaultWaktu('tgl', 'tglJam');
 resetFormBarang();
 
 let data = [];
@@ -1852,8 +1849,9 @@ async function simpanPerubahan(fnQuery, done) {
 function simpan() {
   if (!boleh || busy) return;
   const nama = titleCase(document.getElementById('nama').value);
-  const tanggal = document.getElementById('tgl').value;
-  const jam = document.getElementById('tglJam').value || null;
+  const now = wibSekarang();
+  const tanggal = now.tanggal;
+  const jam = now.jam;
 
   if (!nama) {
     alert('Nama pelanggan wajib diisi');
@@ -1897,7 +1895,6 @@ function simpan() {
     () => {
       document.getElementById('nama').value = '';
       resetFormBarang();
-      setDefaultWaktu('tgl', 'tglJam');
       if (window.ubCloseHutangModal) window.ubCloseHutangModal(true);
     }
   );
@@ -2168,185 +2165,6 @@ pantauAdmin(async allowed => {
 
 
 
-<style id="ub-custom-dd-style">
-  #ubBarangDropdown {
-    position: fixed;
-    z-index: 9999;
-    background: #ffffff;
-    border: 1px solid #d1d5db;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
-    max-height: 240px;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
-    display: none;
-  }
-  .ub-dd-item {
-    padding: 10px 12px;
-    font-size: 13px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    border-bottom: 1px solid #f3f4f6;
-    cursor: pointer;
-  }
-  .ub-dd-item:last-child { border-bottom: none; }
-  .ub-dd-item:active, .ub-dd-item:hover { background: #ecfdf5; }
-  .ub-dd-nama { color: #1f2937; font-weight: 500; }
-  .ub-dd-harga { color: #059669; font-weight: 600; font-size: 12px; white-space: nowrap; }
-</style>
-<div id="ubBarangDropdown"></div>
-<script>
-(() => {
-  let katalog = [];
-  let activeInput = null;
-  const dd = document.getElementById('ubBarangDropdown');
-
-  function esc(str) {
-    return String(str ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  async function muatKatalog() {
-    try {
-      if (typeof db === 'undefined') return;
-      const { data, error } = await db
-        .from('barang_public')
-        .select('nama, jual')
-        .order('nama', { ascending: true });
-      if (error || !Array.isArray(data)) return;
-      katalog = data
-        .map(x => ({ nama: String(x.nama || '').trim(), jual: Number(x.jual) || 0 }))
-        .filter(x => x.nama);
-    } catch (e) {}
-  }
-
-  function posisikanDropdown(inp) {
-    const r = inp.getBoundingClientRect();
-    const vv = window.visualViewport;
-    const vh = vv ? vv.height : window.innerHeight;
-    const vw = window.innerWidth;
-    if (r.bottom < 0 || r.top > vh) {
-      sembunyikanDropdown();
-      return;
-    }
-    const w = Math.min(Math.max(160, r.width), vw - 16);
-    dd.style.width = w + 'px';
-    dd.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + 'px';
-    const ruangBawah = vh - r.bottom - 10;
-    const ruangAtas = r.top - 10;
-    if (ruangBawah < 130 && ruangAtas > ruangBawah) {
-      dd.style.maxHeight = Math.max(96, Math.min(220, ruangAtas)) + 'px';
-      dd.style.top = 'auto';
-      dd.style.bottom = Math.max(8, window.innerHeight - r.top + 4) + 'px';
-    } else {
-      dd.style.maxHeight = Math.max(110, Math.min(240, ruangBawah > 60 ? ruangBawah : 200)) + 'px';
-      dd.style.bottom = 'auto';
-      dd.style.top = Math.max(8, r.bottom + 4) + 'px';
-    }
-  }
-  window.ubHideBarangDropdown = sembunyikanDropdown;
-  document.addEventListener('scroll', (e) => {
-    if (!activeInput || dd.style.display !== 'block') return;
-    if (e.target === dd || dd.contains(e.target)) return;
-    posisikanDropdown(activeInput);
-  }, true);
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', () => {
-      if (activeInput && dd.style.display === 'block') posisikanDropdown(activeInput);
-    });
-  }
-
-  function sembunyikanDropdown() {
-    dd.style.display = 'none';
-    activeInput = null;
-  }
-
-  function tampilkanDropdown(inp) {
-    if (!katalog.length) return;
-    activeInput = inp;
-    const q = inp.value.trim().toLowerCase();
-    const hasil = q
-      ? katalog.filter(item => item.nama.toLowerCase().includes(q))
-      : katalog;
-
-    if (!hasil.length) {
-      sembunyikanDropdown();
-      return;
-    }
-
-    dd.innerHTML = hasil.slice(0, 30).map(item => `
-      <div class="ub-dd-item" data-nama="${esc(item.nama)}" data-jual="${item.jual}">
-        <span class="ub-dd-nama">${esc(item.nama)}</span>
-        <span class="ub-dd-harga">Rp ${item.jual.toLocaleString('id-ID')}</span>
-      </div>
-    `).join('');
-
-    posisikanDropdown(inp);
-    dd.style.display = 'block';
-  }
-
-  function bersihkanAtributList() {
-    document.querySelectorAll('#daftarBarangHutang input[type="text"], #daftarBarangHutang input:not([type])').forEach(inp => {
-      inp.removeAttribute('list');
-      inp.setAttribute('autocomplete', 'off');
-    });
-  }
-
-  document.addEventListener('focusin', (e) => {
-    const inp = e.target;
-    if (!inp || !inp.closest('#daftarBarangHutang')) return;
-    if (inp.type === 'number') return;
-    bersihkanAtributList();
-    tampilkanDropdown(inp);
-  });
-
-  document.addEventListener('input', (e) => {
-    const inp = e.target;
-    if (!inp || !inp.closest('#daftarBarangHutang')) return;
-    if (inp.type === 'number') return;
-    tampilkanDropdown(inp);
-  });
-
-  dd.addEventListener('click', (e) => {
-    const item = e.target.closest('.ub-dd-item');
-    if (!item || !activeInput) return;
-    const nama = item.dataset.nama;
-    const jual = item.dataset.jual;
-    activeInput.value = nama;
-
-    const box = activeInput.closest('.item-box') || activeInput.parentElement;
-    if (box) {
-      const hargaInput = box.querySelector('input[type="number"]');
-      if (hargaInput) {
-        hargaInput.value = jual;
-        hargaInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-    }
-    sembunyikanDropdown();
-  });
-
-  document.addEventListener('click', (e) => {
-    if (activeInput && e.target !== activeInput && !dd.contains(e.target)) {
-      sembunyikanDropdown();
-    }
-  });
-
-  window.addEventListener('resize', () => {
-    if (activeInput && dd.style.display === 'block') posisikanDropdown(activeInput);
-  });
-
-  bersihkanAtributList();
-  muatKatalog();
-})();
-</script>
 
 <script id="ub-mobile-shell-js">
 (() => {
@@ -2405,12 +2223,6 @@ pantauAdmin(async allowed => {
 
   function closeModal(force) {
     if (!force && typeof busy !== 'undefined' && busy) return;
-    if (typeof window.ubHideBarangDropdown === 'function') {
-      window.ubHideBarangDropdown();
-    } else {
-      const ddEl = document.getElementById('ubBarangDropdown');
-      if (ddEl) ddEl.style.display = 'none';
-    }
     if (document.activeElement && panel.contains(document.activeElement)) {
       document.activeElement.blur();
     }
