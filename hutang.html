@@ -1292,8 +1292,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <p style="font-weight:900;text-align:center;margin:0 0 4px;font-size:18px;color:#166534">Memuat sesi...</p>
       <p style="font-size:13px;color:#6b7280;text-align:center;margin:0 0 14px">Catatan hutang khusus pemilik UD. BILAL</p>
       <input id="gateEmail" type="email" placeholder="Email Admin" autocomplete="username">
-      <input id="gatePass" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')gateMasuk()">
-      <button id="btnGateLogin" onclick="gateMasuk()">MASUK</button>
+      <input id="gatePass" type="password" placeholder="Password" autocomplete="current-password">
+      <button id="btnGateLogin">MASUK</button>
       <a href="./index.html" style="display:block;text-align:center;margin-top:12px;font-size:12px;color:#6b7280;text-decoration:none">← Kembali ke Toko</a>
     </div>
   </div>
@@ -1360,13 +1360,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
         <div id="daftarBarangHutang"></div>
 
-        <button type="button" class="btn-add-row" id="btnTambahBarang" onclick="tambahBarisBarang(true)">
+        <button type="button" class="btn-add-row" id="btnTambahBarang">
           + Tambah Barang Lain
         </button>
 
         <div class="action-bar">
           <div class="total-form-info">Total Hutang:<strong id="totalFormHutang">Rp 0</strong></div>
-          <button class="btn-add" id="btnSimpan" onclick="simpan()">+ Simpan</button>
+          <button class="btn-add" id="btnSimpan">+ Simpan</button>
         </div>
       </div>
     </div>
@@ -1393,7 +1393,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </div>
 
 <!-- Modal Edit Catatan -->
-<div class="modal" id="modalEdit" onclick="if(event.target===this)tutupEdit()">
+<div class="modal" id="modalEdit">
   <div class="modal-box">
     <h3>Edit Catatan Hutang</h3>
     <input type="hidden" id="editId">
@@ -1413,8 +1413,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <option value="Lunas">Lunas</option>
     </select>
     <div class="modal-act">
-      <button class="btn-detail" onclick="tutupEdit()">Batal</button>
-      <button class="btn-add" style="margin-top:0" onclick="simpanEdit()">Simpan Perubahan</button>
+      <button class="btn-detail">Batal</button>
+      <button class="btn-add" style="margin-top:0">Simpan Perubahan</button>
     </div>
   </div>
 </div>
@@ -1422,408 +1422,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <script src="supabase.min.js"></script>
 <script src="toko-db.js?v=supa12"></script>
-<script>
-const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-function wibSekarang() {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Jakarta',
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hour12: false
-  }).formatToParts(new Date());
-  const p = Object.fromEntries(parts.map(x => [x.type, x.value]));
-  return { tanggal: `${p.year}-${p.month}-${p.day}`, jam: `${p.hour}:${p.minute}` };
-}
-
-function fmtTgl(val) {
-  if (!val) return '';
-  return String(val).trim().slice(0, 10);
-}
-
-function fmtJam(val) {
-  if (!val) return '';
-  return String(val).trim().slice(0, 5);
-}
-
-function fmtTglJam(tglVal, jamVal) {
-  const t = fmtTgl(tglVal);
-  const j = fmtJam(jamVal);
-  if (!t) return '-';
-  const p = t.split('-');
-  const dmy = p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : t;
-  return j ? `${dmy} • ${j}` : dmy;
-}
-
-function hitungHari(tglAwal, tglAkhir) {
-  const a = fmtTgl(tglAwal);
-  const b = fmtTgl(tglAkhir);
-  if (!a || !b) return 0;
-  const msA = Date.parse(a + 'T00:00:00Z');
-  const msB = Date.parse(b + 'T00:00:00Z');
-  if (isNaN(msA) || isNaN(msB)) return 0;
-  return Math.max(0, Math.round((msB - msA) / 86400000));
-}
-
-
-function esc(str) {
-  return String(str ?? '').replace(/[&<>"']/g, m => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[m]));
-}
-
-function titleCase(str) {
-  return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-}
-
-// --- MULTI INPUT BARANG HUTANG ---
-const elDaftarBarang = document.getElementById('daftarBarangHutang');
-const elTotalFormHutang = document.getElementById('totalFormHutang');
-
-function tambahBarisBarang(autoFocus = false) {
-  const box = document.createElement('div');
-  box.className = 'item-box';
-  box.innerHTML = `
-    <div class="item-head-row">
-      <span class="item-badge">Barang #1</span>
-      <button type="button" class="btn-del-row" onclick="hapusBarisBarang(this)">Hapus</button>
-    </div>
-    <div class="item-fields">
-      <input type="text" class="inp-barang" placeholder="Nama barang (cth: Beras)" autocomplete="off">
-      <input type="number" class="inp-harga" placeholder="Harga (Rp)" min="1" oninput="hitungTotalFormHutang()">
-    </div>
-  `;
-  elDaftarBarang.appendChild(box);
-  perbaruiNomorBarang();
-  if (autoFocus) box.querySelector('.inp-barang').focus();
-}
-
-function hapusBarisBarang(btn) {
-  const boxes = elDaftarBarang.querySelectorAll('.item-box');
-  if (boxes.length <= 1) return;
-  btn.closest('.item-box').remove();
-  perbaruiNomorBarang();
-  hitungTotalFormHutang();
-}
-
-function perbaruiNomorBarang() {
-  const boxes = elDaftarBarang.querySelectorAll('.item-box');
-  boxes.forEach((box, idx) => {
-    box.querySelector('.item-badge').textContent = `Barang #${idx + 1}`;
-    const btnDel = box.querySelector('.btn-del-row');
-    btnDel.style.display = boxes.length > 1 ? 'inline-block' : 'none';
-  });
-}
-
-function hitungTotalFormHutang() {
-  const boxes = elDaftarBarang.querySelectorAll('.item-box');
-  let total = 0;
-  boxes.forEach(box => {
-    total += Number(box.querySelector('.inp-harga').value) || 0;
-  });
-  elTotalFormHutang.textContent = rp(total);
-}
-
-function resetFormBarang() {
-  elDaftarBarang.innerHTML = '';
-  tambahBarisBarang(false);
-  elTotalFormHutang.textContent = 'Rp 0';
-}
-
-resetFormBarang();
-
-let data = [];
-let busy = false;
-let boleh = false;
-let loadVersion = 0;
-const openRiwayat = new Set();
-
-function setBusy(state) {
-  busy = state;
-  const btnSimpan = document.getElementById('btnSimpan');
-  btnSimpan.disabled = state;
-  btnSimpan.textContent = state ? 'Menyimpan...' : '+ Simpan';
-  document.getElementById('btnTambahBarang').disabled = state;
-  document.querySelectorAll('.modal button, .actions button, .row-r-act button')
-    .forEach(b => { b.disabled = state; });
-}
-
-async function muat() {
-  if (!boleh) return;
-  const ticket = ++loadVersion;
-  const { data: rows, error } = await db
-    .from('catatan_hutang')
-    .select('*')
-    .order('tanggal', { ascending: false })
-    .order('jam', { ascending: false, nullsFirst: false })
-    .order('id', { ascending: false });
-
-  if (!boleh || ticket !== loadVersion) return;
-  if (error) return alert(error.message);
-  data = (rows || []).map(r => ({
-    id: String(r.id),
-    nama: r.nama || '',
-    jumlah: Number(r.jumlah) || 0,
-    tanggal: fmtTgl(r.tanggal),
-    jam: fmtJam(r.jam),
-    ket: r.ket || '',
-    status: r.status || 'Belum Lunas'
-  }));
-  render();
-}
-
-async function simpanPerubahan(fnQuery, done) {
-  if (busy || !boleh) return;
-  setBusy(true);
-  try {
-    const res = await fnQuery();
-    if (res?.error) throw res.error;
-    if (done) done();
-    await muat();
-  } catch (e) {
-    alert(e.message || 'Gagal menyimpan');
-  } finally {
-    setBusy(false);
-  }
-}
-
-function simpan() {
-  if (!boleh || busy) return;
-  const nama = titleCase(document.getElementById('nama').value);
-  const now = wibSekarang();
-  const tanggal = now.tanggal;
-  const jam = now.jam;
-
-  if (!nama) {
-    alert('Nama pelanggan wajib diisi');
-    document.getElementById('nama').focus();
-    return;
-  }
-  if (!tanggal || !jam) return alert('Tanggal dan jam wajib diisi');
-
-  const boxes = Array.from(elDaftarBarang.querySelectorAll('.item-box'));
-  const rows = [];
-
-  for (let i = 0; i < boxes.length; i++) {
-    const inpBarang = boxes[i].querySelector('.inp-barang');
-    const inpHarga = boxes[i].querySelector('.inp-harga');
-    const barang = inpBarang.value.trim();
-    const harga = Number(inpHarga.value);
-
-    if (!barang) {
-      alert(`Nama barang pada Barang #${i + 1} wajib diisi`);
-      inpBarang.focus();
-      return;
-    }
-    if (!Number.isFinite(harga) || harga <= 0) {
-      alert(`Harga pada Barang #${i + 1} harus lebih dari 0`);
-      inpHarga.focus();
-      return;
-    }
-
-    rows.push({
-      nama,
-      jumlah: harga,
-      tanggal,
-      jam,
-      ket: barang,
-      status: 'Belum Lunas'
-    });
-  }
-
-  simpanPerubahan(
-    () => db.from('catatan_hutang').insert(rows),
-    () => {
-      document.getElementById('nama').value = '';
-      resetFormBarang();
-      if (window.ubCloseHutangModal) window.ubCloseHutangModal(true);
-    }
-  );
-}
-
-function lunasSemua(nama) {
-  if (!boleh || busy) return;
-  const target = titleCase(nama);
-  if (!confirm(`Lunasi dan hapus permanen semua catatan hutang ${target}?`)) return;
-  const ids = data.filter(d => titleCase(d.nama) === target).map(d => d.id);
-  if (!ids.length) return;
-  simpanPerubahan(
-    () => db.from('catatan_hutang').delete().in('id', ids),
-    () => openRiwayat.delete(target)
-  );
-}
-
-function hapusSatu(id) {
-  if (!boleh || busy) return;
-  if (!confirm('Hapus catatan transaksi ini?')) return;
-  simpanPerubahan(() => db.from('catatan_hutang').delete().eq('id', id));
-}
-
-function bukaEdit(id) {
-  if (busy) return;
-  const item = data.find(d => String(d.id) === String(id));
-  if (!item) return;
-  document.getElementById('editId').value = item.id;
-  document.getElementById('editNama').value = titleCase(item.nama);
-  document.getElementById('editJumlah').value = item.jumlah;
-  document.getElementById('editTgl').value = fmtTgl(item.tanggal);
-  document.getElementById('editTglJam').value = fmtJam(item.jam);
-  document.getElementById('editKet').value = item.ket || '';
-  document.getElementById('editStatus').value = item.status || 'Belum Lunas';
-  document.getElementById('modalEdit').classList.add('show');
-}
-
-function tutupEdit() {
-  document.getElementById('modalEdit').classList.remove('show');
-}
-
-function simpanEdit() {
-  if (!boleh || busy) return;
-  const id = document.getElementById('editId').value;
-  const nama = titleCase(document.getElementById('editNama').value);
-  const jumlah = Number(document.getElementById('editJumlah').value);
-  const tanggal = document.getElementById('editTgl').value;
-  const jam = document.getElementById('editTglJam').value || null;
-  const ket = document.getElementById('editKet').value.trim();
-  const status = document.getElementById('editStatus').value;
-
-  if (!nama || !Number.isFinite(jumlah) || jumlah <= 0) return alert('Nama wajib diisi dan jumlah harus lebih dari 0');
-  if (!tanggal || !jam) return alert('Tanggal dan jam wajib diisi');
-  simpanPerubahan(
-    () => db.from('catatan_hutang').update({ nama, jumlah, tanggal, jam, ket, status }).eq('id', id),
-    tutupEdit
-  );
-}
-
-
-function toggleRiwayat(key) {
-  if (openRiwayat.has(key)) openRiwayat.delete(key);
-  else openRiwayat.add(key);
-  render();
-}
-
-function render() {
-  const grup = {};
-
-  data.forEach(d => {
-    const key = titleCase(d.nama);
-    if (!grup[key]) grup[key] = { nama: key, items: [] };
-    grup[key].items.push(d);
-  });
-
-  const hariIniWib = wibSekarang().tanggal;
-  const listOrang = Object.values(grup).map(g => {
-    const belum = g.items.filter(x => x.status !== 'Lunas');
-    const sisa = belum.reduce((a, b) => a + Number(b.jumlah), 0);
-    const lunas = belum.length === 0 || sisa <= 0;
-
-    let tglAcuan = '';
-    let infoDurasi = '';
-    if (!lunas && belum.length > 0) {
-      const urutAwal = [...belum].sort((a, b) => (a.tanggal + a.jam).localeCompare(b.tanggal + b.jam));
-      tglAcuan = urutAwal[0].tanggal;
-      const hari = hitungHari(tglAcuan, hariIniWib);
-      infoDurasi = ` • Sudah ${hari} hari`;
-    } else {
-      const urutAkhir = [...g.items].sort((a, b) => (b.tanggal + b.jam).localeCompare(a.tanggal + a.jam));
-      tglAcuan = urutAkhir[0]?.tanggal || '';
-      infoDurasi = ' • Lunas';
-    }
-
-    const daftarBarang = (belum.length ? belum : g.items)
-      .filter(x => Number(x.jumlah) > 0 && String(x.ket || '').trim())
-      .map(x => String(x.ket).trim())
-      .join(', ');
-
-    return { ...g, sisa: Math.max(0, sisa), lunas, tglAcuan, infoDurasi, daftarBarang };
-  });
-
-  const tampil = listOrang.filter(o => !o.lunas);
-  const totalBelum = tampil.reduce((a, b) => a + b.sisa, 0);
-  document.getElementById('totalHutang').textContent = rp(totalBelum);
-  document.getElementById('totalOrang').textContent = tampil.length + ' Orang';
-
-  const el = document.getElementById('list');
-  if (!tampil.length) {
-    el.innerHTML = '<div class="empty">Belum ada catatan</div>';
-    return;
-  }
-
-  el.innerHTML = tampil.map(o => {
-    const namaJs = esc(JSON.stringify(o.nama));
-    return `
-    <div class="item">
-      <div class="item-head">
-        <div>
-          <div class="nama">${esc(o.nama)}</div>
-          ${o.daftarBarang ? `<div class="barang-list">📦 ${esc(o.daftarBarang)}</div>` : ''}
-          <div class="meta">${o.items.length} catatan • Sejak ${fmtTglJam(o.tglAcuan)}${o.infoDurasi}</div>
-        </div>
-        <div>
-          <div class="sisa">${rp(o.sisa)}</div>
-          <div style="text-align:right"><span class="badge b-belum">Belum Lunas</span></div>
-        </div>
-      </div>
-      <div class="actions">
-        <button class="btn-lunas" onclick="lunasSemua(${namaJs})">Tandai Lunas</button>
-        <button class="btn-detail" onclick="toggleRiwayat(${namaJs})">${openRiwayat.has(o.nama) ? 'Tutup Rincian' : 'Rincian (' + o.items.length + ')'}</button>
-      </div>
-      <div class="riwayat ${openRiwayat.has(o.nama) ? 'open' : ''}">
-        ${o.items.map(x => {
-          const idJs = esc(JSON.stringify(String(x.id)));
-          return `
-          <div class="row-r">
-            <div class="row-r-info">
-              <b>${rp(x.jumlah)}</b> ${x.ket ? '• ' + esc(x.ket) : ''}<br>
-              <span style="color:#6b7280">${fmtTglJam(x.tanggal, x.jam)}</span>
-            </div>
-            <div class="row-r-act">
-              <button class="btn-edit btn-mini" onclick="bukaEdit(${idJs})">Edit</button>
-              <button class="btn-del btn-mini" onclick="hapusSatu(${idJs})">Hapus</button>
-            </div>
-          </div>
-        `;
-        }).join('')}
-      </div>
-    </div>
-  `;
-  }).join('');
-}
-
-function setAksesNote(allowed) {
-  document.querySelector('.wrap')?.classList.toggle('butuh-login', !allowed);
-  document.getElementById('gateNote').style.display = allowed ? 'none' : 'flex';
-}
-
-async function gateMasuk() {
-  const btn = document.getElementById('btnGateLogin');
-  if (btn.disabled) return;
-  const pass = document.getElementById('gatePass');
-  btn.disabled = true;
-  try {
-    await masuk(document.getElementById('gateEmail').value.trim(), pass.value);
-  } catch (e) {
-    alert(e.message);
-  } finally {
-    btn.disabled = false;
-    pass.value = '';
-  }
-}
-
-pantauAdmin(async allowed => {
-  boleh = allowed;
-  loadVersion++;
-  openRiwayat.clear();
-  setAksesNote(allowed);
-  document.getElementById('gateChecking').style.display = 'none';
-  document.getElementById('gateForm').style.display = 'block';
-  if (allowed) {
-    await muat();
-  } else {
-    data = [];
-    tutupEdit();
-    render();
-  }
-}, e => alert(e.message));
-</script>
+<script src="assets/js/utils.js?v=1"></script>
+<script src="assets/js/hutang.js?v=1"></script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0d6efd">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -1832,64 +1432,7 @@ pantauAdmin(async allowed => {
 
 
 
-<script id="ub-fab-modal-js">
-(() => {
-  const panel = document.querySelector('div.note-left');
-  const card = panel ? panel.querySelector('.card') : null;
-  const fab = document.getElementById('ub-fab-action');
-  const closeBtn = document.getElementById('ub-close-hutang-modal');
-  const mqMobile = window.matchMedia('(max-width: 767px)');
-
-  if (!panel || !fab) return;
-
-  function openModal() {
-    if (!mqMobile.matches) return;
-    if (typeof boleh !== 'undefined' && !boleh) return;
-    panel.classList.add('ub-modal-open');
-    document.body.classList.add('ub-modal-locked');
-    if (card) card.scrollTop = 0;
-    const nama = document.getElementById('nama');
-    if (nama && !nama.value) {
-      setTimeout(() => {
-        if (panel.classList.contains('ub-modal-open')) {
-          try { nama.focus({ preventScroll: true }); } catch (_) {}
-        }
-      }, 80);
-    }
-  }
-
-  function closeModal(force) {
-    if (!force && typeof busy !== 'undefined' && busy) return;
-    if (document.activeElement && panel.contains(document.activeElement)) {
-      document.activeElement.blur();
-    }
-    panel.classList.remove('ub-modal-open');
-    document.body.classList.remove('ub-modal-locked');
-  }
-
-  window.ubOpenHutangModal = openModal;
-  window.ubCloseHutangModal = closeModal;
-
-  fab.addEventListener('click', openModal);
-  if (closeBtn) closeBtn.addEventListener('click', () => closeModal(false));
-  panel.addEventListener('click', (e) => {
-    if (e.target === panel) closeModal(false);
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && panel.classList.contains('ub-modal-open')) {
-      closeModal(false);
-    }
-  });
-  const onMqChange = () => {
-    if (!mqMobile.matches && panel.classList.contains('ub-modal-open')) {
-      closeModal(true);
-    }
-  };
-  if (mqMobile.addEventListener) mqMobile.addEventListener('change', onMqChange);
-  else if (mqMobile.addListener) mqMobile.addListener(onMqChange);
-})();
-</script>
-  <div id="ub-saya-modal-hutang" role="dialog" aria-modal="true" aria-label="Akun Saya">
+<div id="ub-saya-modal-hutang" role="dialog" aria-modal="true" aria-label="Akun Saya">
     <div class="ub-saya-sheet">
       <div class="ub-saya-handle"></div>
       <div class="ub-saya-head">
@@ -1912,7 +1455,6 @@ pantauAdmin(async allowed => {
   </div>
   <!-- END SAYA HUTANG -->
 
-<script src="assets/js/utils.js?v=1"></script>
 <script src="assets/js/shell-mobile.js?v=1"></script>
 </body>
 </html>
