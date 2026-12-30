@@ -223,7 +223,8 @@
   }
 
   function appendBatchItems() {
-    const batch = filteredList.slice(renderedCount, renderedCount + PAGE_SIZE);
+    const desktopLimit = DESKTOP_MQ.matches ? Math.min(filteredList.length, currentPage * PAGE_SIZE) : filteredList.length;
+    const batch = filteredList.slice(renderedCount, Math.min(renderedCount + PAGE_SIZE, desktopLimit));
     const fragDesktop = document.createDocumentFragment();
     const fragMobile = document.createDocumentFragment();
     const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -350,6 +351,7 @@
   }
 
   function appendNextBatch(immediate = false) {
+    if (DESKTOP_MQ.matches) return;
     if (isLoadingBatch) return;
     if (renderedCount >= filteredList.length) {
       setSentinelStatus('done', filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '');
@@ -470,12 +472,14 @@
       const totalPages = Math.max(1, Math.ceil(filteredList.length / PAGE_SIZE));
       if (resetPage || currentPage > totalPages) currentPage = 1;
       renderedCount = (currentPage - 1) * PAGE_SIZE;
-      observer.unobserve(sentinel);
+      observer.disconnect();
+      if (sentinel) sentinel.style.display = 'none';
       appendBatchItems();
       setSentinelStatus('done', '');
       renderPaginationBar(filteredList.length, totalPages);
     } else {
       renderPaginationBar(0, 1);
+      if (sentinel) sentinel.style.display = '';
       appendNextBatch(true);
       observer.unobserve(sentinel);
       observer.observe(sentinel);
@@ -483,6 +487,7 @@
   }
 
   const observer = new IntersectionObserver((entries) => {
+    if (DESKTOP_MQ.matches) return;
     if (!DESKTOP_MQ.matches && entries[0].isIntersecting && renderedCount < filteredList.length && !isLoadingBatch) {
       appendNextBatch(false);
     }
