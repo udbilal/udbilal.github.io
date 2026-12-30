@@ -557,15 +557,25 @@
   </style>
 <style id="ub-aside-stretch-fix">
 @media (min-width: 768px) {
-  #app-view.md\:flex { align-items: stretch !important; }
+  #app-view {
+    display: flex !important;
+    align-items: stretch !important;
+    min-height: 100vh !important;
+  }
   #app-view > aside {
+    position: static !important;
+    top: auto !important;
     height: auto !important;
     min-height: 100% !important;
     align-self: stretch !important;
     display: flex !important;
     flex-direction: column !important;
   }
-  #app-view > aside > div.border-t {
+  #app-view > aside nav {
+    flex: 1 1 auto !important;
+  }
+  #app-view > aside > div:last-child,
+  #app-view > aside > .border-t {
     margin-top: auto !important;
   }
 }
@@ -851,7 +861,7 @@
   <!-- END MOBILE ITEM MENU -->
 
   <script src="assets/js/config.js?v=2"></script>
-  <script src="assets/js/barang.js?v=19"></script>
+  <script src="assets/js/barang.js?v=20"></script>
 
   <script id="ub-dashboard-ui-js">
   (() => {
@@ -943,6 +953,6 @@
   })();
   </script>
   <script src="assets/js/akun-menu.js?v=1"></script>
-  <script src="assets/js/desktop-shell.js?v=3"></script>
+  <script src="assets/js/desktop-shell.js?v=4"></script>
 </body>
 </html>
