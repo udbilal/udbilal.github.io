@@ -76,7 +76,7 @@
     circlePupil.setAttribute('r', '3');
     svg.append(pathEye, circlePupil);
 
-    if (visible) {
+    if (!visible) {
       const lineSlash = document.createElementNS(SVG_NS, 'line');
       lineSlash.setAttribute('x1', '3');
       lineSlash.setAttribute('y1', '3');
