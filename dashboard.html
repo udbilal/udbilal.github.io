@@ -555,6 +555,21 @@
       }
     }
   </style>
+<style id="ub-aside-stretch-fix">
+@media (min-width: 768px) {
+  #app-view.md\:flex { align-items: stretch !important; }
+  #app-view > aside {
+    height: auto !important;
+    min-height: 100% !important;
+    align-self: stretch !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #app-view > aside > div.border-t {
+    margin-top: auto !important;
+  }
+}
+</style>
 </head>
 <body class="min-h-screen">
 
