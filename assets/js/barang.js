@@ -6,6 +6,10 @@
   let daftarBarang = [];
   let filteredList = [];
   let renderedCount = 0;
+    isLoadingBatch = false;
+    if (batchTimer) { clearTimeout(batchTimer); batchTimer = null; }
+  let isLoadingBatch = false;
+  let batchTimer = null;
   let editId = null;
   let searchQuery = '';
 
@@ -196,77 +200,88 @@
   function setSentinelStatus(state, text) {
     if (!sentinel) return;
     if (state === 'loading') {
-      sentinel.innerHTML = `<span class="inline-flex items-center gap-2"><span class="inline-block w-3.5 h-3.5 border-2 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></span><span>${esc(text)}</span></span>`;
+      sentinel.innerHTML = '<span class="inline-block w-6 h-6 border-[3px] border-gray-200 border-t-emerald-600 rounded-full animate-spin" aria-label="Memuat"></span>';
     } else {
       sentinel.textContent = text || '';
     }
   }
 
   function appendNextBatch() {
+    if (isLoadingBatch) return;
     if (renderedCount >= filteredList.length) {
       setSentinelStatus('done', filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '');
       return;
     }
 
-    const batch = filteredList.slice(renderedCount, renderedCount + PAGE_SIZE);
-    const fragDesktop = document.createDocumentFragment();
-    const fragMobile = document.createDocumentFragment();
+    isLoadingBatch = true;
+    setSentinelStatus('loading', '');
 
-    batch.forEach((item) => {
-      const untung = item.jual - item.modal;
+    if (batchTimer) clearTimeout(batchTimer);
+    batchTimer = setTimeout(() => {
+      batchTimer = null;
+      const batch = filteredList.slice(renderedCount, renderedCount + PAGE_SIZE);
+      const fragDesktop = document.createDocumentFragment();
+      const fragMobile = document.createDocumentFragment();
 
-      const tr = document.createElement('tr');
-      tr.className = 'hover:bg-emerald-50/40 transition-colors border-b border-gray-100 last:border-0';
-      tr.innerHTML = `
-        <td class="px-5 py-3.5 font-medium text-gray-800">${esc(item.nama)}</td>
-        <td class="px-5 py-3.5 text-gray-600">${formatRp(item.modal)}</td>
-        <td class="px-5 py-3.5 font-semibold text-emerald-700">${formatRp(item.jual)}</td>
-        <td class="px-5 py-3.5 font-medium ${untung >= 0 ? 'text-emerald-600' : 'text-red-600'}">${formatRp(untung)}</td>
-        <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
-          <button type="button" data-action="edit" data-id="${esc(item.id)}" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100">Edit</button>
-          <button type="button" data-action="delete" data-id="${esc(item.id)}" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-red-50 text-red-600 hover:bg-red-100">Hapus</button>
-        </td>
-      `;
-      fragDesktop.appendChild(tr);
+      batch.forEach((item) => {
+        const untung = item.jual - item.modal;
 
-      const card = document.createElement('div');
-      card.className = 'bg-white rounded-xl border border-gray-200 px-4 py-3 flex items-start justify-between gap-3 shadow-sm';
-      card.innerHTML = `
-        <div class="min-w-0 flex-1">
-          <div class="font-semibold text-gray-800 text-sm truncate">${esc(item.nama)}</div>
-          <div class="mt-1.5 space-y-0.5 text-xs">
-            <div class="flex items-center text-gray-500">
-              <span class="w-[70px] shrink-0">Modal</span>
-              <span>: ${formatRp(item.modal)}</span>
-            </div>
-            <div class="flex items-center text-emerald-700 font-semibold">
-              <span class="w-[70px] shrink-0">Harga jual</span>
-              <span>: ${formatRp(item.jual)}</span>
-            </div>
-            <div class="flex items-center ${untung >= 0 ? 'text-emerald-600 font-medium' : 'text-red-600 font-medium'}">
-              <span class="w-[70px] shrink-0">Laba</span>
-              <span>: ${formatRp(untung)}</span>
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-emerald-50/40 transition-colors border-b border-gray-100 last:border-0';
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-medium text-gray-800">${esc(item.nama)}</td>
+          <td class="px-4 py-3 text-right text-gray-600">${formatRp(item.modal)}</td>
+          <td class="px-4 py-3 text-right font-semibold text-emerald-700">${formatRp(item.jual)}</td>
+          <td class="px-4 py-3 text-right font-medium ${untung >= 0 ? 'text-emerald-600' : 'text-red-600'}">${formatRp(untung)}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <button type="button" data-action="edit" data-id="${esc(item.id)}" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 mr-1">Edit</button>
+            <button type="button" data-action="hapus" data-id="${esc(item.id)}" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-red-50 text-red-700 hover:bg-red-100">Hapus</button>
+          </td>
+        `;
+        fragDesktop.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl border border-gray-200 p-3.5 shadow-sm flex items-start justify-between gap-3 transition';
+        card.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="font-semibold text-gray-800 text-sm leading-snug break-words">${esc(item.nama)}</div>
+            <div class="mt-1.5 space-y-0.5 text-xs">
+              <div class="flex items-center text-gray-500">
+                <span class="w-[70px] shrink-0">Modal</span>
+                <span>: ${formatRp(item.modal)}</span>
+              </div>
+              <div class="flex items-center text-emerald-700 font-semibold">
+                <span class="w-[70px] shrink-0">Harga jual</span>
+                <span>: ${formatRp(item.jual)}</span>
+              </div>
+              <div class="flex items-center ${untung >= 0 ? 'text-emerald-600 font-medium' : 'text-red-600 font-medium'}">
+                <span class="w-[70px] shrink-0">Laba</span>
+                <span>: ${formatRp(untung)}</span>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="shrink-0">
-          <button type="button" data-ub-menu="1" data-id="${esc(item.id)}" aria-label="Menu aksi" aria-haspopup="menu" aria-expanded="false" class="p-2 -mr-1.5 -mt-1 rounded-lg text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
-          </button>
-        </div>
-      `;
-      fragMobile.appendChild(card);
-    });
+          <div class="shrink-0 self-start -mt-1.5">
+            <button type="button" data-ub-menu="1" data-id="${esc(item.id)}" aria-label="Menu aksi barang" class="p-2 -mr-1.5 -mt-1 rounded-lg text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"/>
+              </svg>
+            </button>
+          </div>
+        `;
+        fragMobile.appendChild(card);
+      });
 
-    tbodyDesktop.appendChild(fragDesktop);
-    listMobile.appendChild(fragMobile);
-    renderedCount += batch.length;
+      tbodyDesktop.appendChild(fragDesktop);
+      listMobile.appendChild(fragMobile);
+      renderedCount += batch.length;
+      isLoadingBatch = false;
 
-    if (renderedCount < filteredList.length) {
-      setSentinelStatus('loading', `Memuat lagi... (${renderedCount} dari ${filteredList.length})`);
-    } else {
-      setSentinelStatus('done', filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '');
-    }
+      if (renderedCount < filteredList.length) {
+        setSentinelStatus('done', '');
+      } else {
+        setSentinelStatus('done', filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '');
+      }
+    }, 220);
   }
 
   function renderBarang() {
