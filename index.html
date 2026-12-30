@@ -7,8 +7,56 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="assets/css/app.css?v=2" />
+  <style id="ub-login-polish">
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      margin: 0;
+    }
+    .ub-pw-wrap {
+      position: relative;
+    }
+    .ub-pw-wrap input {
+      padding-right: 44px !important;
+    }
+    .ub-eye-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #6b7280;
+      cursor: pointer;
+    }
+    .ub-eye-btn:hover,
+    .ub-eye-btn:focus-visible {
+      color: #059669;
+      background: #ecfdf5;
+      outline: none;
+    }
+    .ub-eye-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+    .ub-eye-btn .eye-open {
+      display: none;
+    }
+    .ub-eye-btn.is-shown .eye-slash {
+      display: none;
+    }
+    .ub-eye-btn.is-shown .eye-open {
+      display: block;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
+<body class="h-dvh overflow-hidden flex items-center justify-center p-4">
 
   <section class="w-full max-w-sm bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden fade-in">
     <div class="ub-header-grad px-6 py-6 text-white text-center">
@@ -23,8 +71,20 @@
       </div>
       <div>
         <label class="block text-xs font-semibold text-gray-600 mb-1">Password</label>
-        <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
-          class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div class="ub-pw-wrap">
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="button" class="ub-eye-btn" id="ub-eye-toggle" aria-label="Tampilkan sandi" aria-pressed="false">
+            <svg class="eye-slash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="M4 3l16 18" />
+            </svg>
+            <svg class="eye-open" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 5C6.5 5 2.7 9 1.5 12c1.2 3 5 7 10.5 7s9.3-4 10.5-7C21.3 9 17.5 5 12 5Zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Zm0-2.3a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" />
+            </svg>
+          </button>
+        </div>
       </div>
       <p id="login-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
       <button id="btn-login" type="submit"
@@ -37,16 +97,44 @@
   <script src="assets/js/config.js?v=2"></script>
   <script>
     (() => {
+      const form = document.getElementById('login-form');
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('btn-login');
+      const pwInput = document.getElementById('login-password');
+      const eyeBtn = document.getElementById('ub-eye-toggle');
+
+      const showErr = (msg) => {
+        if (!errEl) return;
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      };
+
+      const setEye = (shown) => {
+        if (!pwInput || !eyeBtn) return;
+        pwInput.type = shown ? 'text' : 'password';
+        eyeBtn.classList.toggle('is-shown', shown);
+        eyeBtn.setAttribute('aria-pressed', String(shown));
+        eyeBtn.setAttribute('aria-label', shown ? 'Sembunyikan sandi' : 'Tampilkan sandi');
+      };
+
+      if (eyeBtn && pwInput) {
+        setEye(false);
+        eyeBtn.addEventListener('click', () => setEye(pwInput.type === 'password'));
+        window.addEventListener('pagehide', () => setEye(false));
+      }
+
       const cfg = window.UB_CONFIG;
+      if (!cfg || !cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase) {
+        showErr('Konfigurasi login gagal dimuat. Coba muat ulang halaman.');
+        if (btn) btn.disabled = true;
+        return;
+      }
+
       const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 
       sb.auth.getSession().then(({ data: { session } }) => {
         if (session) window.location.replace('dashboard.html');
-      });
-
-      const form = document.getElementById('login-form');
-      const errEl = document.getElementById('login-error');
-      const btn = document.getElementById('btn-login');
+      }).catch(() => {});
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -54,20 +142,23 @@
         btn.disabled = true;
         btn.textContent = 'Memeriksa...';
 
-        const { error } = await sb.auth.signInWithPassword({
-          email: document.getElementById('login-email').value.trim(),
-          password: document.getElementById('login-password').value
-        });
+        try {
+          const { error } = await sb.auth.signInWithPassword({
+            email: document.getElementById('login-email').value.trim(),
+            password: pwInput.value
+          });
 
-        btn.disabled = false;
-        btn.textContent = 'Masuk';
-
-        if (error) {
-          errEl.textContent = 'Email atau password salah.';
-          errEl.classList.remove('hidden');
-          return;
+          if (error) {
+            showErr('Email atau password salah.');
+            return;
+          }
+          window.location.replace('dashboard.html');
+        } catch {
+          showErr('Gagal terhubung ke server. Cek jaringan lalu coba lagi.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Masuk';
         }
-        window.location.replace('dashboard.html');
       });
     })();
   </script>
