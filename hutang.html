@@ -67,8 +67,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .actions{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
 .btn-lunas{background:#16a34a;color:#fff}
 .btn-lunas:hover{background:#15803d}
-.btn-cicil{background:#dcfce7;color:#15803d}
-.btn-cicil:hover{background:#bbf7d0}
 .btn-edit{background:#dbeafe;color:#1d4ed8}
 .btn-edit:hover{background:#bfdbfe}
 .btn-del{background:#fee2e2;color:#b91c1c}
@@ -1656,25 +1654,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </div>
 </div>
 
-<!-- Modal Bayar / Cicil -->
-<div class="modal" id="modalCicil" onclick="if(event.target===this)tutupCicil()">
-  <div class="modal-box">
-    <h3>Bayar / Cicil Hutang</h3>
-    <div id="cicilInfo" style="font-size:13px;color:#4b5563;margin-bottom:8px;line-height:1.45;background:#f8faf9;padding:10px 12px;border-radius:10px;border:1px solid #e5ebe7"></div>
-    <label>Nominal Dibayar (Rp)</label>
-    <input id="cicilNominal" type="number" placeholder="Masukkan nominal bayar">
-    <label>Tanggal Bayar</label>
-    <input id="cicilTgl" type="date">
-    <label>Jam Bayar</label>
-    <input id="cicilTglJam" type="time">
-    <label>Keterangan (opsional)</label>
-    <input id="cicilKet" placeholder="Contoh: Cicilan 1 / Transfer">
-    <div class="modal-act">
-      <button class="btn-detail" onclick="tutupCicil()">Batal</button>
-      <button class="btn-add" style="margin-top:0" onclick="simpanCicil()">Simpan Pembayaran</button>
-    </div>
-  </div>
-</div>
 
 <script src="supabase.min.js"></script>
 <script src="toko-db.js?v=supa11"></script>
@@ -1954,77 +1933,6 @@ function simpanEdit() {
   );
 }
 
-let targetCicilNama = '';
-let targetCicilSisa = 0;
-
-function bukaCicil(nama, sisa) {
-  if (busy) return;
-  targetCicilNama = titleCase(nama);
-  targetCicilSisa = Number(sisa) || 0;
-  document.getElementById('cicilInfo').innerHTML = `Pelanggan: <b>${esc(targetCicilNama)}</b><br>Sisa hutang saat ini: <b style="color:#dc2626">${rp(targetCicilSisa)}</b>`;
-  document.getElementById('cicilNominal').value = '';
-  setDefaultWaktu('cicilTgl', 'cicilTglJam');
-  document.getElementById('cicilKet').value = '';
-  document.getElementById('modalCicil').classList.add('show');
-}
-
-function tutupCicil() {
-  document.getElementById('modalCicil').classList.remove('show');
-}
-
-async function simpanCicil() {
-  if (busy || !boleh) return;
-  const nominal = Number(document.getElementById('cicilNominal').value);
-  const ket = document.getElementById('cicilKet').value.trim() || 'Cicilan / Bayar Sebagian';
-  const tanggal = document.getElementById('cicilTgl').value;
-  const jam = document.getElementById('cicilTglJam').value || null;
-  if (!tanggal || !jam) return alert('Isi tanggal dan jam terlebih dahulu.');
-  if (!Number.isFinite(nominal) || nominal <= 0) return alert('Masukkan nominal pembayaran yang valid');
-
-  const sisaTerbaru = data
-    .filter(d => titleCase(d.nama) === targetCicilNama && d.status !== 'Lunas')
-    .reduce((a, b) => a + Number(b.jumlah), 0);
-
-  if (sisaTerbaru <= 0) {
-    alert('Hutang pelanggan ini sudah lunas.');
-    tutupCicil();
-    return;
-  }
-
-  if (nominal >= sisaTerbaru) {
-    const infoKembalian = nominal > sisaTerbaru ? ` (Kembalian ${rp(nominal - sisaTerbaru)})` : '';
-    const berubahMsg = sisaTerbaru !== targetCicilSisa ? `Catatan: Sisa hutang terbaru adalah ${rp(sisaTerbaru)}.\n\n` : '';
-    if (!confirm(`${berubahMsg}Nominal ${rp(nominal)}${infoKembalian} melunasi seluruh sisa hutang (${rp(sisaTerbaru)}). Lunasi dan hapus catatan hutang ${targetCicilNama}?`)) {
-      return;
-    }
-
-    simpanPerubahan(
-      () => db.rpc('lunaskan_hutang', {
-        p_nama: targetCicilNama,
-        p_sisa: sisaTerbaru,
-        p_tanggal: tanggal,
-        p_jam: jam,
-        p_ket: `Pelunasan: ${ket}${infoKembalian}`
-      }),
-      () => {
-        openRiwayat.delete(targetCicilNama);
-        tutupCicil();
-      }
-    );
-    return;
-  }
-
-  const item = {
-    nama: targetCicilNama,
-    jumlah: -Math.abs(nominal),
-    tanggal,
-    jam,
-    ket: `Bayar: ${ket}`,
-    status: 'Belum Lunas'
-  };
-
-  simpanPerubahan(() => db.from('catatan_hutang').insert(item), tutupCicil);
-}
 
 function toggleRiwayat(key) {
   if (openRiwayat.has(key)) openRiwayat.delete(key);
@@ -2096,7 +2004,6 @@ function render() {
       </div>
       <div class="actions">
         <button class="btn-lunas" onclick="lunasSemua(${namaJs})">Tandai Lunas</button>
-        <button class="btn-cicil" onclick="bukaCicil(${namaJs}, ${o.sisa})">Bayar / Cicil</button>
         <button class="btn-detail" onclick="toggleRiwayat(${namaJs})">${openRiwayat.has(o.nama) ? 'Tutup Rincian' : 'Rincian (' + o.items.length + ')'}</button>
       </div>
       <div class="riwayat ${openRiwayat.has(o.nama) ? 'open' : ''}">
@@ -2153,7 +2060,6 @@ pantauAdmin(async allowed => {
   } else {
     data = [];
     tutupEdit();
-    tutupCicil();
     render();
   }
 }, e => alert(e.message));
