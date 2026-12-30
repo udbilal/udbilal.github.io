@@ -21,12 +21,16 @@
         body.ub-desktop-shell-active main > header:first-of-type,
         body.ub-desktop-shell-active .sales-header,
         body.ub-desktop-shell-active .top-header { display: none !important; }
+
         body.ub-desktop-shell-active {
+          margin: 0 !important;
           padding: 0 0 0 240px !important;
           display: block !important;
           min-height: 100vh;
           background: #f3f5f4;
+          overflow-x: hidden;
         }
+
         #ub-desktop-sidebar {
           position: fixed;
           top: 0;
@@ -38,8 +42,10 @@
           display: flex;
           flex-direction: column;
           overflow-y: auto;
-          z-index: 30;
+          z-index: 40;
+          box-sizing: border-box;
         }
+
         .ub-ds-brand {
           padding: 18px 16px;
           border-bottom: 1px solid #f3f4f6;
@@ -48,19 +54,22 @@
           gap: 10px;
           flex-shrink: 0;
         }
+
         .ub-ds-logo {
           width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
           background: linear-gradient(135deg, #047857, #059669);
           color: #fff; font-weight: 700; font-size: 14px;
           display: flex; align-items: center; justify-content: center;
         }
+
         .ub-ds-nav {
-          padding: 10px;
+          padding: 10px 10px 0;
           display: flex;
           flex-direction: column;
           gap: 4px;
           flex: 0 0 auto;
         }
+
         .ub-ds-link, .ub-ds-btn {
           display: flex; align-items: center; gap: 10px;
           padding: 10px 12px; border-radius: 10px;
@@ -68,43 +77,59 @@
           text-decoration: none; background: transparent; border: 0;
           cursor: pointer; width: 100%; text-align: left; box-sizing: border-box;
         }
+
         .ub-ds-link:hover, .ub-ds-btn:hover { background: #f3f4f6; color: #111827; }
         .ub-ds-link.active { background: #ecfdf5; color: #047857; font-weight: 600; }
+
         .ub-ds-foot {
-          margin-top: 8px;
-          padding: 10px;
+          margin-top: 6px;
+          padding: 8px 10px 12px;
           border-top: 1px solid #f3f4f6;
           display: flex;
           flex-direction: column;
           gap: 4px;
-          flex-shrink: 0;
+          flex: 0 0 auto;
         }
+
         .ub-ds-logout { color: #dc2626; }
         .ub-ds-logout:hover { background: #fef2f2; color: #b91c1c; }
+
         body.ub-desktop-shell-active > .wrap,
         body.ub-desktop-shell-active > main,
         body.ub-desktop-shell-active > .page-wrap {
+          position: relative;
+          z-index: 1;
           width: 100%;
           max-width: 1040px;
           margin: 24px auto !important;
-          padding: 0 24px 40px !important;
+          padding: 0 24px 48px !important;
           box-sizing: border-box;
         }
+
+        body.ub-desktop-shell-active .wrap *,
+        body.ub-desktop-shell-active main * {
+          max-width: 100%;
+        }
+
         #ub-desktop-pass-modal {
           position: fixed; inset: 0; z-index: 60;
           background: rgba(0,0,0,.45);
           display: none; align-items: center; justify-content: center; padding: 16px;
         }
+
         #ub-desktop-pass-modal.open { display: flex; }
+
         .ub-dp-card {
           width: 100%; max-width: 400px; background: #fff;
           border-radius: 16px; border: 1px solid #e5e7eb;
           box-shadow: 0 20px 25px -5px rgba(0,0,0,.15); overflow: hidden;
         }
+
         .ub-dp-head {
           display: flex; align-items: center; justify-content: space-between;
           padding: 14px 18px; border-bottom: 1px solid #f3f4f6; font-weight: 700; color: #111827;
         }
+
         .ub-dp-body { padding: 16px 18px; }
       }
       @media (max-width: 767px) {
