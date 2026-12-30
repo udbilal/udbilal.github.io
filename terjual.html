@@ -204,8 +204,10 @@
       .header-main { flex-direction: row; justify-content: space-between; align-items: center; }
     }
 
-          .pos-left { position: sticky; top: 24px; }
-      .card { padding: 18px; margin-bottom: 0; }
+    /* --- TAMPILAN TABLET & DESKTOP (768px ke atas) --- */
+    @media (min-width: 768px) {
+      .pos-left { position: static; }
+      .card { padding: 18px; margin-bottom: 16px; }
 
       .summary { gap: 16px; margin-bottom: 16px; }
       .sum-card { padding: 14px 18px; }
