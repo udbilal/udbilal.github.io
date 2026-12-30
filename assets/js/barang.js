@@ -3,6 +3,8 @@
   const supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 
   const PAGE_SIZE = 20;
+  const DESKTOP_MQ = window.matchMedia('(min-width: 768px)');
+  let currentPage = 1;
   let daftarBarang = [];
   let filteredList = [];
   let renderedCount = 0;
@@ -376,7 +378,69 @@
     }, 320);
   }
 
-  function renderBarang() {
+  function renderPaginationBar(totalItems, totalPages) {
+    let bar = document.getElementById('ub-desktop-pagination');
+    if (!DESKTOP_MQ.matches || totalItems <= PAGE_SIZE) {
+      if (bar) bar.remove();
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ub-desktop-pagination';
+      bar.className = 'hidden md:flex items-center justify-between gap-3 px-5 py-3.5 bg-white border-t border-gray-100 rounded-b-2xl text-sm';
+      const anchor = sentinel && sentinel.parentNode ? sentinel : (tbodyDesktop ? tbodyDesktop.closest('table') : null);
+      if (anchor && anchor.parentNode) {
+        anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+      }
+    }
+
+    const startItem = (currentPage - 1) * PAGE_SIZE + 1;
+    const endItem = Math.min(currentPage * PAGE_SIZE, totalItems);
+
+    bar.replaceChildren();
+
+    const info = document.createElement('div');
+    info.className = 'text-gray-500 text-xs font-medium tabular-nums';
+    info.textContent = `Menampilkan ${startItem}–${endItem} dari ${totalItems} barang`;
+
+    const controls = document.createElement('div');
+    controls.className = 'flex items-center gap-2';
+
+    const btnPrev = document.createElement('button');
+    btnPrev.type = 'button';
+    btnPrev.textContent = 'Sebelumnya';
+    btnPrev.disabled = currentPage <= 1;
+    btnPrev.className = 'px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed';
+    btnPrev.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderBarang(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    const pageInfo = document.createElement('span');
+    pageInfo.className = 'px-2.5 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 rounded-lg tabular-nums';
+    pageInfo.textContent = `${currentPage} / ${totalPages}`;
+
+    const btnNext = document.createElement('button');
+    btnNext.type = 'button';
+    btnNext.textContent = 'Selanjutnya';
+    btnNext.disabled = currentPage >= totalPages;
+    btnNext.className = 'px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed';
+    btnNext.addEventListener('click', () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderBarang(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    controls.append(btnPrev, pageInfo, btnNext);
+    bar.append(info, controls);
+  }
+
+  function renderBarang(resetPage = true) {
     renderVersion++;
     isLoadingBatch = false;
     if (batchTimer) {
@@ -398,16 +462,28 @@
       tbodyDesktop.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-gray-400">Belum ada data barang.</td></tr>`;
       listMobile.innerHTML = `<div class="bg-white rounded-xl border border-gray-200 p-6 text-center text-sm text-gray-400">Belum ada data barang.</div>`;
       setSentinelStatus('done', '');
+      renderPaginationBar(0, 1);
       return;
     }
 
-    appendNextBatch(true);
-    observer.unobserve(sentinel);
-    observer.observe(sentinel);
+    if (DESKTOP_MQ.matches) {
+      const totalPages = Math.max(1, Math.ceil(filteredList.length / PAGE_SIZE));
+      if (resetPage || currentPage > totalPages) currentPage = 1;
+      renderedCount = (currentPage - 1) * PAGE_SIZE;
+      observer.unobserve(sentinel);
+      appendBatchItems();
+      setSentinelStatus('done', '');
+      renderPaginationBar(filteredList.length, totalPages);
+    } else {
+      renderPaginationBar(0, 1);
+      appendNextBatch(true);
+      observer.unobserve(sentinel);
+      observer.observe(sentinel);
+    }
   }
 
   const observer = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting && renderedCount < filteredList.length && !isLoadingBatch) {
+    if (!DESKTOP_MQ.matches && entries[0].isIntersecting && renderedCount < filteredList.length && !isLoadingBatch) {
       appendNextBatch(false);
     }
   }, { rootMargin: '0px', threshold: 0.1 });
@@ -723,3 +799,9 @@
 
   cekSesi();
 })();
+
+if (typeof DESKTOP_MQ !== 'undefined') {
+  const onModeChange = () => renderBarang(true);
+  if (DESKTOP_MQ.addEventListener) DESKTOP_MQ.addEventListener('change', onModeChange);
+  else if (DESKTOP_MQ.addListener) DESKTOP_MQ.addListener(onModeChange);
+}
