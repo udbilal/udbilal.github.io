@@ -102,13 +102,15 @@
           width: 100%;
           max-width: 1040px;
           margin: 24px auto !important;
-          padding: 0 24px 48px !important;
+          padding: 0 24px 56px !important;
           box-sizing: border-box;
         }
 
-        body.ub-desktop-shell-active .wrap *,
-        body.ub-desktop-shell-active main * {
-          max-width: 100%;
+        body.ub-desktop-shell-active .wrap > *,
+        body.ub-desktop-shell-active main > * {
+          position: relative;
+          z-index: auto;
+          margin-bottom: 16px;
         }
 
         #ub-desktop-pass-modal {
