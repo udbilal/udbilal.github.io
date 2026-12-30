@@ -453,87 +453,188 @@
     window.addEventListener('resize', closeMobileItemMenu, { passive: true });
   }
 
+  let isSavingBarang = false;
+  let isSavingEdit = false;
+  let isDeletingBarang = false;
+  let pendingAddBarang = null; // { sig, id }
+
+  const MAX_BARANG_NAMA = 200;
+  const MAX_BARANG_HARGA = 9999999999.99;
+
+  function bulat2Barang(n) {
+    return Math.round(n * 100) / 100;
+  }
+
+  function buatIdBarang() {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return 'BRG-' + crypto.randomUUID();
+    }
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+      const b = new Uint8Array(16);
+      crypto.getRandomValues(b);
+      b[6] = (b[6] & 0x0f) | 0x40;
+      b[8] = (b[8] & 0x3f) | 0x80;
+      const hex = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+      return `BRG-${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+    return 'BRG-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  async function refreshDaftarSetelahSimpan(pesanSukses) {
+    showToast(pesanSukses);
+    try {
+      await muatBarang();
+    } catch (_) {
+      showToast('Data tersimpan, silakan muat ulang daftar.', 'error');
+    }
+  }
+
   formBarang.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const nama = inputNama.value.trim();
-    const modal = Number(inputModal.value);
-    const jual = Number(inputJual.value);
-    const tgl = new Date().toISOString().slice(0, 10);
+    if (isSavingBarang) return;
 
-    if (!nama || Number.isNaN(modal) || modal < 0 || Number.isNaN(jual) || jual < 0) {
+    const nama = inputNama.value.trim();
+    const rawModal = String(inputModal.value ?? '').trim();
+    const rawJual = String(inputJual.value ?? '').trim();
+    const modal = Number(rawModal);
+    const jual = Number(rawJual);
+
+    if (
+      !nama ||
+      nama.length > MAX_BARANG_NAMA ||
+      rawModal === '' ||
+      rawJual === '' ||
+      !Number.isFinite(modal) ||
+      modal < 0 ||
+      modal > MAX_BARANG_HARGA ||
+      !Number.isFinite(jual) ||
+      jual < 0 ||
+      jual > MAX_BARANG_HARGA
+    ) {
       showToast('Isi nama barang dan harga dengan benar.', 'error');
       return;
     }
 
+    const modalFix = bulat2Barang(modal);
+    const jualFix = bulat2Barang(jual);
+    const sig = JSON.stringify({ nama, modal: modalFix, jual: jualFix });
+    if (!pendingAddBarang || pendingAddBarang.sig !== sig) {
+      pendingAddBarang = { sig, id: buatIdBarang() };
+    }
+    const idBaru = pendingAddBarang.id;
+
+    isSavingBarang = true;
     btnSubmitBarang.disabled = true;
     btnSubmitBarang.textContent = 'Menyimpan...';
-    const idBaru = 'BRG-' + Date.now();
+    if (btnCancelAdd) btnCancelAdd.disabled = true;
+    if (btnCloseAdd) btnCloseAdd.disabled = true;
 
-    const [resPub, resPriv] = await Promise.all([
-      supabaseClient.from('barang_public').insert([{ id: idBaru, nama, jual, tanggal_update: tgl }]),
-      supabaseClient.from('barang_private').insert([{ id: idBaru, modal }])
-    ]);
-
-    btnSubmitBarang.disabled = false;
-    btnSubmitBarang.textContent = '+ Tambah';
-
-    if (resPub.error || resPriv.error) {
-      showToast('Gagal menambah barang.', 'error');
+    let savedRes = null;
+    try {
+      const { data, error } = await supabaseClient.rpc('tambah_barang_atomik', {
+        p_id: idBaru,
+        p_nama: nama,
+        p_modal: modalFix,
+        p_jual: jualFix
+      });
+      if (error) throw error;
+      savedRes = data;
+    } catch (err) {
+      const msg = err && err.message ? err.message : '';
+      if (msg.includes('ID barang sudah dipakai')) {
+        pendingAddBarang = null;
+      }
+      showToast(msg ? 'Gagal menambah barang: ' + msg : 'Gagal menambah barang. Coba lagi.', 'error');
       return;
+    } finally {
+      isSavingBarang = false;
+      btnSubmitBarang.disabled = false;
+      btnSubmitBarang.textContent = '+ Tambah';
+      if (btnCancelAdd) btnCancelAdd.disabled = false;
+      if (btnCloseAdd) btnCloseAdd.disabled = false;
     }
 
+    pendingAddBarang = null;
     closeAddModal();
-    showToast('Barang ditambahkan.');
-    await muatBarang();
+    const pesan = savedRes && savedRes.sudah_ada ? 'Barang sudah tersimpan sebelumnya.' : 'Barang ditambahkan.';
+    await refreshDaftarSetelahSimpan(pesan);
   });
 
   formEdit.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!editId) return;
+    if (isSavingEdit || !editId) return;
 
     const nama = editNama.value.trim();
-    const modal = Number(editModalInput.value);
-    const jual = Number(editJual.value);
-    const tgl = new Date().toISOString().slice(0, 10);
+    const rawModal = String(editModalInput.value ?? '').trim();
+    const rawJual = String(editJual.value ?? '').trim();
+    const modal = Number(rawModal);
+    const jual = Number(rawJual);
 
-    if (!nama || Number.isNaN(modal) || modal < 0 || Number.isNaN(jual) || jual < 0) {
+    if (
+      !nama ||
+      nama.length > MAX_BARANG_NAMA ||
+      rawModal === '' ||
+      rawJual === '' ||
+      !Number.isFinite(modal) ||
+      modal < 0 ||
+      modal > MAX_BARANG_HARGA ||
+      !Number.isFinite(jual) ||
+      jual < 0 ||
+      jual > MAX_BARANG_HARGA
+    ) {
       showToast('Isi nama barang dan harga dengan benar.', 'error');
       return;
     }
 
+    isSavingEdit = true;
     btnSaveEdit.disabled = true;
     btnSaveEdit.textContent = 'Menyimpan...';
+    if (btnCancelEdit) btnCancelEdit.disabled = true;
+    if (btnCloseEdit) btnCloseEdit.disabled = true;
 
-    const [resPub, resPriv] = await Promise.all([
-      supabaseClient.from('barang_public').upsert({ id: editId, nama, jual, tanggal_update: tgl }),
-      supabaseClient.from('barang_private').upsert({ id: editId, modal })
-    ]);
-
-    btnSaveEdit.disabled = false;
-    btnSaveEdit.textContent = 'Simpan';
-
-    if (resPub.error || resPriv.error) {
-      showToast('Gagal menyimpan perubahan.', 'error');
+    try {
+      const { error } = await supabaseClient.rpc('edit_barang_atomik', {
+        p_id: String(editId),
+        p_nama: nama,
+        p_modal: bulat2Barang(modal),
+        p_jual: bulat2Barang(jual)
+      });
+      if (error) throw error;
+    } catch (err) {
+      const msg = err && err.message ? err.message : '';
+      showToast(msg ? 'Gagal menyimpan perubahan: ' + msg : 'Gagal menyimpan perubahan.', 'error');
       return;
+    } finally {
+      isSavingEdit = false;
+      btnSaveEdit.disabled = false;
+      btnSaveEdit.textContent = 'Simpan';
+      if (btnCancelEdit) btnCancelEdit.disabled = false;
+      if (btnCloseEdit) btnCloseEdit.disabled = false;
     }
 
     closeEditModal();
-    showToast('Barang diperbarui.');
-    await muatBarang();
+    await refreshDaftarSetelahSimpan('Barang diperbarui.');
   });
 
   async function hapusBarang(item) {
+    if (isDeletingBarang || !item || !item.id) return;
     if (!confirm(`Hapus "${item.nama}"?`)) return;
-    const [resPriv, resPub] = await Promise.all([
-      supabaseClient.from('barang_private').delete().eq('id', item.id),
-      supabaseClient.from('barang_public').delete().eq('id', item.id)
-    ]);
-    if (resPriv.error || resPub.error) {
-      showToast('Gagal menghapus barang.', 'error');
+
+    isDeletingBarang = true;
+    try {
+      const { error } = await supabaseClient.rpc('hapus_barang_atomik', {
+        p_id: String(item.id)
+      });
+      if (error) throw error;
+    } catch (err) {
+      const msg = err && err.message ? err.message : '';
+      showToast(msg ? 'Gagal menghapus barang: ' + msg : 'Gagal menghapus barang.', 'error');
       return;
+    } finally {
+      isDeletingBarang = false;
     }
-    showToast('Barang dihapus.');
-    await muatBarang();
+
+    await refreshDaftarSetelahSimpan('Barang dihapus.');
   }
 
   function syncSearch(val) {
