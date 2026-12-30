@@ -2,7 +2,7 @@
   const cfg = window.UB_CONFIG;
   const supabaseClient = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE = 20;
   let daftarBarang = [];
   let filteredList = [];
   let renderedCount = 0;
