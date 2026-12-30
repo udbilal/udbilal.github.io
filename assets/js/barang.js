@@ -6,10 +6,9 @@
   let daftarBarang = [];
   let filteredList = [];
   let renderedCount = 0;
-    isLoadingBatch = false;
-    if (batchTimer) { clearTimeout(batchTimer); batchTimer = null; }
   let isLoadingBatch = false;
   let batchTimer = null;
+  let renderVersion = 0;
   let editId = null;
   let searchQuery = '';
 
@@ -199,24 +198,21 @@
 
   function setSentinelStatus(state, text) {
     if (!sentinel) return;
+    sentinel.replaceChildren();
     if (state === 'loading') {
-      sentinel.innerHTML = `<span class="inline-flex items-center gap-2"><span class="inline-block w-3.5 h-3.5 border-2 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></span><span>${esc(text)}</span></span>`;
-    } else {
-      sentinel.textContent = text || '';
+      const spinner = document.createElement('span');
+      spinner.className = 'inline-block w-6 h-6 rounded-full border-gray-200 border-t-emerald-600 animate-spin';
+      spinner.style.borderWidth = '3px';
+      spinner.style.borderStyle = 'solid';
+      spinner.setAttribute('role', 'status');
+      spinner.setAttribute('aria-label', 'Memuat barang lainnya');
+      sentinel.appendChild(spinner);
+    } else if (text) {
+      sentinel.textContent = text;
     }
   }
 
-  function appendNextBatch() {
-    if (isLoadingBatch) return;
-    if (renderedCount >= filteredList.length) {
-      setSentinelStatus('done', filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '');
-      return;
-    }
-    isLoadingBatch = true;
-    setSentinelStatus('loading', '');
-    if (batchTimer) clearTimeout(batchTimer);
-    batchTimer = setTimeout(() => {
-      batchTimer = null;
+  function appendBatchItems() {
     const batch = filteredList.slice(renderedCount, renderedCount + PAGE_SIZE);
     const fragDesktop = document.createDocumentFragment();
     const fragMobile = document.createDocumentFragment();
@@ -270,16 +266,51 @@
     tbodyDesktop.appendChild(fragDesktop);
     listMobile.appendChild(fragMobile);
     renderedCount += batch.length;
+
+    if (renderedCount >= filteredList.length) {
+      setSentinelStatus('done', filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '');
+    } else {
+      setSentinelStatus('idle', '');
+    }
+  }
+
+  function appendNextBatch(immediate = false) {
+    if (isLoadingBatch) return;
+    if (renderedCount >= filteredList.length) {
+      setSentinelStatus('done', filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '');
+      return;
+    }
+
+    if (immediate) {
+      appendBatchItems();
+      return;
+    }
+
+    const ticket = renderVersion;
+    isLoadingBatch = true;
+    setSentinelStatus('loading', '');
+
+    if (batchTimer) clearTimeout(batchTimer);
+    batchTimer = setTimeout(() => {
+      batchTimer = null;
+      if (ticket !== renderVersion) return;
+      appendBatchItems();
       isLoadingBatch = false;
-      if (renderedCount >= filteredList.length) {
-        setSentinelStatus('done', filteredList.length > PAGE_SIZE ? 'Semua barang sudah ditampilkan.' : '');
-      } else {
-        setSentinelStatus('done', '');
+      if (renderedCount < filteredList.length) {
+        observer.unobserve(sentinel);
+        observer.observe(sentinel);
       }
-    }, 220);
+    }, 320);
   }
 
   function renderBarang() {
+    renderVersion++;
+    isLoadingBatch = false;
+    if (batchTimer) {
+      clearTimeout(batchTimer);
+      batchTimer = null;
+    }
+
     const q = searchQuery.toLowerCase().trim();
     filteredList = q
       ? daftarBarang.filter((item) => item.nama.toLowerCase().includes(q))
@@ -297,25 +328,26 @@
       return;
     }
 
-    appendNextBatch();
+    appendNextBatch(true);
     observer.unobserve(sentinel);
     observer.observe(sentinel);
   }
 
   const observer = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting && renderedCount < filteredList.length) {
-      appendNextBatch();
+    if (entries[0].isIntersecting && renderedCount < filteredList.length && !isLoadingBatch) {
+      appendNextBatch(false);
     }
-  }, { rootMargin: '60px', threshold: 0.05 });
+  }, { rootMargin: '0px', threshold: 0.1 });
   observer.observe(sentinel);
 
   let scrollTick = false;
   function checkScrollFallback() {
     scrollTick = false;
-    if (renderedCount >= filteredList.length) return;
+    if (isLoadingBatch || renderedCount >= filteredList.length) return;
     const rect = sentinel.getBoundingClientRect();
-    if (rect.top <= window.innerHeight + 220) {
-      appendNextBatch();
+    if (rect.height === 0) return;
+    if (rect.top <= window.innerHeight && rect.bottom >= 0) {
+      appendNextBatch(false);
     }
   }
   window.addEventListener('scroll', () => {
