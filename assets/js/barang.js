@@ -230,9 +230,10 @@
       const row = document.createElement('div');
       row.className = 'flex items-center ' + extraClass;
       const lbl = document.createElement('span');
-      lbl.className = 'w-[70px] shrink-0';
+      lbl.className = 'w-[76px] shrink-0';
       lbl.textContent = label;
       const val = document.createElement('span');
+      val.className = 'tabular-nums';
       val.textContent = ': ' + value;
       row.append(lbl, val);
       return row;
@@ -250,20 +251,20 @@
       const divNamaDesk = document.createElement('div');
       divNamaDesk.textContent = item.nama;
       const divTglDesk = document.createElement('div');
-      divTglDesk.className = 'text-[11px] font-normal text-gray-400 mt-0.5';
+      divTglDesk.className = 'text-xs font-normal text-gray-500 mt-0.5 tabular-nums';
       divTglDesk.textContent = 'Update: ' + tglText;
       tdNama.append(divNamaDesk, divTglDesk);
 
       const tdModal = document.createElement('td');
-      tdModal.className = 'px-5 py-3.5 text-gray-600';
+      tdModal.className = 'px-5 py-3.5 text-gray-600 tabular-nums';
       tdModal.textContent = formatRp(item.modal);
 
       const tdJual = document.createElement('td');
-      tdJual.className = 'px-5 py-3.5 font-semibold text-emerald-700';
+      tdJual.className = 'px-5 py-3.5 font-semibold text-emerald-700 tabular-nums';
       tdJual.textContent = formatRp(item.jual);
 
       const tdUntung = document.createElement('td');
-      tdUntung.className = 'px-5 py-3.5 font-medium ' + (untung >= 0 ? 'text-emerald-600' : 'text-red-600');
+      tdUntung.className = 'px-5 py-3.5 font-medium tabular-nums ' + (untung >= 0 ? 'text-emerald-600' : 'text-red-600');
       tdUntung.textContent = formatRp(untung);
 
       const tdAksi = document.createElement('td');
@@ -292,16 +293,16 @@
       infoWrap.className = 'min-w-0 flex-1';
 
       const namaMob = document.createElement('div');
-      namaMob.className = 'font-semibold text-gray-800 text-sm truncate';
+      namaMob.className = 'font-semibold text-gray-800 text-[15px] leading-snug truncate';
       namaMob.textContent = item.nama;
 
       const metaWrap = document.createElement('div');
-      metaWrap.className = 'mt-1.5 space-y-0.5 text-xs';
+      metaWrap.className = 'mt-1.5 space-y-0.5 text-[13px] leading-snug';
       metaWrap.append(
         buatBarisMeta('Modal', formatRp(item.modal), 'text-gray-500'),
         buatBarisMeta('Harga jual', formatRp(item.jual), 'text-emerald-700 font-semibold'),
         buatBarisMeta('Laba', formatRp(untung), untung >= 0 ? 'text-emerald-600 font-medium' : 'text-red-600 font-medium'),
-        buatBarisMeta('Update', tglText, 'text-gray-400')
+        buatBarisMeta('Update', tglText, 'text-gray-500')
       );
 
       infoWrap.append(namaMob, metaWrap);
