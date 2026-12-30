@@ -16,7 +16,11 @@
     style.id = STYLE_ID;
     style.textContent = `
       @media (min-width: 768px) {
-        .note-header { display: none !important; }
+        .note-header,
+        body.ub-desktop-shell-active .wrap > header:first-of-type,
+        body.ub-desktop-shell-active main > header:first-of-type,
+        body.ub-desktop-shell-active .sales-header,
+        body.ub-desktop-shell-active .top-header { display: none !important; }
         body.ub-desktop-shell-active {
           padding: 0 !important;
           display: flex !important;
