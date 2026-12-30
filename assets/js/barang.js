@@ -170,9 +170,16 @@
   if (btnLogoutDesktop) btnLogoutDesktop.addEventListener('click', doLogout);
   if (btnLogoutMobile) btnLogoutMobile.addEventListener('click', doLogout);
 
+  function formatTglUpdate(val) {
+    if (!val) return '-';
+    const s = String(val).trim().slice(0, 10);
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : '-';
+  }
+
   async function muatBarang() {
     const [resPub, resPriv] = await Promise.all([
-      supabaseClient.from('barang_public').select('id, nama, jual').order('nama', { ascending: true }),
+      supabaseClient.from('barang_public').select('id, nama, jual, tanggal_update').order('nama', { ascending: true }),
       supabaseClient.from('barang_private').select('id, modal')
     ]);
 
@@ -190,7 +197,8 @@
       id: String(item.id),
       nama: item.nama || '',
       jual: Number(item.jual) || 0,
-      modal: modalMap.has(String(item.id)) ? modalMap.get(String(item.id)) : 0
+      modal: modalMap.has(String(item.id)) ? modalMap.get(String(item.id)) : 0,
+      tanggal_update: item.tanggal_update ? String(item.tanggal_update).slice(0, 10) : ''
     }));
 
     renderBarang();
@@ -216,50 +224,114 @@
     const batch = filteredList.slice(renderedCount, renderedCount + PAGE_SIZE);
     const fragDesktop = document.createDocumentFragment();
     const fragMobile = document.createDocumentFragment();
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    const buatBarisMeta = (label, value, extraClass) => {
+      const row = document.createElement('div');
+      row.className = 'flex items-center ' + extraClass;
+      const lbl = document.createElement('span');
+      lbl.className = 'w-[70px] shrink-0';
+      lbl.textContent = label;
+      const val = document.createElement('span');
+      val.textContent = ': ' + value;
+      row.append(lbl, val);
+      return row;
+    };
 
     batch.forEach((item) => {
       const untung = item.jual - item.modal;
+      const tglText = formatTglUpdate(item.tanggal_update);
 
       const tr = document.createElement('tr');
       tr.className = 'hover:bg-emerald-50/40 transition-colors border-b border-gray-100 last:border-0';
-      tr.innerHTML = `
-        <td class="px-5 py-3.5 font-medium text-gray-800">${esc(item.nama)}</td>
-        <td class="px-5 py-3.5 text-gray-600">${formatRp(item.modal)}</td>
-        <td class="px-5 py-3.5 font-semibold text-emerald-700">${formatRp(item.jual)}</td>
-        <td class="px-5 py-3.5 font-medium ${untung >= 0 ? 'text-emerald-600' : 'text-red-600'}">${formatRp(untung)}</td>
-        <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
-          <button type="button" data-action="edit" data-id="${esc(item.id)}" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100">Edit</button>
-          <button type="button" data-action="delete" data-id="${esc(item.id)}" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-red-50 text-red-600 hover:bg-red-100">Hapus</button>
-        </td>
-      `;
+
+      const tdNama = document.createElement('td');
+      tdNama.className = 'px-5 py-3.5 font-medium text-gray-800';
+      const divNamaDesk = document.createElement('div');
+      divNamaDesk.textContent = item.nama;
+      const divTglDesk = document.createElement('div');
+      divTglDesk.className = 'text-[11px] font-normal text-gray-400 mt-0.5';
+      divTglDesk.textContent = 'Update: ' + tglText;
+      tdNama.append(divNamaDesk, divTglDesk);
+
+      const tdModal = document.createElement('td');
+      tdModal.className = 'px-5 py-3.5 text-gray-600';
+      tdModal.textContent = formatRp(item.modal);
+
+      const tdJual = document.createElement('td');
+      tdJual.className = 'px-5 py-3.5 font-semibold text-emerald-700';
+      tdJual.textContent = formatRp(item.jual);
+
+      const tdUntung = document.createElement('td');
+      tdUntung.className = 'px-5 py-3.5 font-medium ' + (untung >= 0 ? 'text-emerald-600' : 'text-red-600');
+      tdUntung.textContent = formatRp(untung);
+
+      const tdAksi = document.createElement('td');
+      tdAksi.className = 'px-5 py-3.5 text-right whitespace-nowrap space-x-1.5';
+      const btnEdit = document.createElement('button');
+      btnEdit.type = 'button';
+      btnEdit.dataset.action = 'edit';
+      btnEdit.dataset.id = item.id;
+      btnEdit.className = 'px-2.5 py-1.5 text-xs font-medium rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100';
+      btnEdit.textContent = 'Edit';
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.dataset.action = 'delete';
+      btnDel.dataset.id = item.id;
+      btnDel.className = 'px-2.5 py-1.5 text-xs font-medium rounded-lg bg-red-50 text-red-600 hover:bg-red-100';
+      btnDel.textContent = 'Hapus';
+      tdAksi.append(btnEdit, btnDel);
+
+      tr.append(tdNama, tdModal, tdJual, tdUntung, tdAksi);
       fragDesktop.appendChild(tr);
 
       const card = document.createElement('div');
       card.className = 'bg-white rounded-xl border border-gray-200 px-4 py-3 flex items-start justify-between gap-3 shadow-sm';
-      card.innerHTML = `
-        <div class="min-w-0 flex-1">
-          <div class="font-semibold text-gray-800 text-sm truncate">${esc(item.nama)}</div>
-          <div class="mt-1.5 space-y-0.5 text-xs">
-            <div class="flex items-center text-gray-500">
-              <span class="w-[70px] shrink-0">Modal</span>
-              <span>: ${formatRp(item.modal)}</span>
-            </div>
-            <div class="flex items-center text-emerald-700 font-semibold">
-              <span class="w-[70px] shrink-0">Harga jual</span>
-              <span>: ${formatRp(item.jual)}</span>
-            </div>
-            <div class="flex items-center ${untung >= 0 ? 'text-emerald-600 font-medium' : 'text-red-600 font-medium'}">
-              <span class="w-[70px] shrink-0">Laba</span>
-              <span>: ${formatRp(untung)}</span>
-            </div>
-          </div>
-        </div>
-        <div class="shrink-0">
-          <button type="button" data-ub-menu="1" data-id="${esc(item.id)}" aria-label="Menu aksi" aria-haspopup="menu" aria-expanded="false" class="p-2 -mr-1.5 -mt-1 rounded-lg text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition">
-            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
-          </button>
-        </div>
-      `;
+
+      const infoWrap = document.createElement('div');
+      infoWrap.className = 'min-w-0 flex-1';
+
+      const namaMob = document.createElement('div');
+      namaMob.className = 'font-semibold text-gray-800 text-sm truncate';
+      namaMob.textContent = item.nama;
+
+      const metaWrap = document.createElement('div');
+      metaWrap.className = 'mt-1.5 space-y-0.5 text-xs';
+      metaWrap.append(
+        buatBarisMeta('Modal', formatRp(item.modal), 'text-gray-500'),
+        buatBarisMeta('Harga jual', formatRp(item.jual), 'text-emerald-700 font-semibold'),
+        buatBarisMeta('Laba', formatRp(untung), untung >= 0 ? 'text-emerald-600 font-medium' : 'text-red-600 font-medium'),
+        buatBarisMeta('Update', tglText, 'text-gray-400')
+      );
+
+      infoWrap.append(namaMob, metaWrap);
+
+      const menuWrap = document.createElement('div');
+      menuWrap.className = 'shrink-0';
+      const btnMenu = document.createElement('button');
+      btnMenu.type = 'button';
+      btnMenu.dataset.ubMenu = '1';
+      btnMenu.dataset.id = item.id;
+      btnMenu.setAttribute('aria-label', 'Menu aksi');
+      btnMenu.setAttribute('aria-haspopup', 'menu');
+      btnMenu.setAttribute('aria-expanded', 'false');
+      btnMenu.className = 'p-2 -mr-1.5 -mt-1 rounded-lg text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition';
+
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('class', 'w-5 h-5');
+      svg.setAttribute('fill', 'currentColor');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      for (const cy of ['5', '12', '19']) {
+        const c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('cx', '12');
+        c.setAttribute('cy', cy);
+        c.setAttribute('r', '1.8');
+        svg.appendChild(c);
+      }
+      btnMenu.appendChild(svg);
+      menuWrap.appendChild(btnMenu);
+
+      card.append(infoWrap, menuWrap);
       fragMobile.appendChild(card);
     });
 
