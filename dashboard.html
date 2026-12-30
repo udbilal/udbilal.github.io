@@ -584,53 +584,9 @@
     </div>
   </section>
 
-  <div id="app-view" class="hidden min-h-screen md:flex">
-    <aside class="hidden md:flex md:flex-col w-60 bg-white border-r border-gray-200 shrink-0 min-h-screen sticky top-0 h-screen">
-      <div class="p-5 border-b border-gray-100 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl ub-header-grad flex items-center justify-center text-white font-bold text-sm">UB</div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <span class="font-bold text-emerald-800">UD. BILAL</span>
-            <span class="text-[10px] font-bold bg-amber-300 text-amber-950 px-1.5 py-0.5 rounded">ADMIN</span>
-          </div>
-          <p class="text-xs text-gray-500">Halo Admin</p>
-        </div>
-      </div>
-
-      <nav class="flex-1 p-3 space-y-1 text-sm font-medium">
-        <a href="dashboard.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          Beranda / Barang
-        </a>
-        <a href="hutang.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-600 hover:bg-gray-50">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          Catatan Hutang
-        </a>
-        <a href="terjual.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-600 hover:bg-gray-50">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          Catatan Penjualan
-        </a>
-      </nav>
-
-      <div class="p-3 border-t border-gray-100">
-        <button id="btn-logout-desktop" type="button" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-          Logout
-        </button>
-      </div>
-    </aside>
-
-    <div class="flex-1 flex flex-col min-w-0">
-      <header class="hidden md:flex items-center justify-between bg-white border-b border-gray-200 px-6 py-3.5 sticky top-0 z-20">
-        <div class="relative w-full max-w-md">
-          <input id="search-desktop" type="text" placeholder="Cari barang..."
-            class="w-full pl-9 pr-4 py-2 text-sm rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
-        </div>
-        <span class="text-sm font-medium bg-emerald-50 text-emerald-800 px-3.5 py-1.5 rounded-full">Admin UD. BILAL</span>
-      </header>
-
-      <header class="md:hidden ub-header-grad text-white px-4 py-4 rounded-b-2xl shadow-sm">
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+<div class="flex-1 flex flex-col min-w-0">
+<header class="md:hidden ub-header-grad text-white px-4 py-4 rounded-b-2xl shadow-sm">
         <div class="flex items-center justify-between">
           <div>
             <div class="flex items-center gap-2">
@@ -643,7 +599,7 @@
         </div>
       </header>
 
-      <main class="p-4 md:p-6 space-y-4 pb-24 md:pb-6 max-w-5xl w-full mx-auto">
+      <main class="p-4 space-y-4 pb-24 max-w-5xl w-full mx-auto">
         <div class="hidden md:block">
           <div class="flex items-center justify-between"><div><h2 class="text-xl font-bold text-emerald-900">Daftar Barang</h2>
           <p class="text-xs text-gray-500">Catat nama barang, harga modal, dan harga jual</p></div><button id="btn-open-add" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">+ Tambah Barang</button></div>
@@ -662,23 +618,7 @@
             <span id="total-count" class="ml-1.5 text-xs font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">0</span>
           </h3>
         </div>
-
-        <div class="hidden md:block bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-600">
-              <tr>
-                <th class="px-5 py-3">Nama Barang</th>
-                <th class="px-5 py-3">Harga Modal</th>
-                <th class="px-5 py-3">Harga Jual</th>
-                <th class="px-5 py-3">Untung</th>
-                <th class="px-5 py-3 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-desktop"></tbody>
-          </table>
-        </div>
-
-        <div id="list-mobile" class="md:hidden space-y-2.5"></div>
+<div id="list-mobile" class="md:hidden space-y-2.5"></div>
       </main>
     </div>
 
