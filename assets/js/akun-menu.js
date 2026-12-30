@@ -2,6 +2,7 @@
 (() => {
   const MIN_PASS_LEN = 6;
   const STYLE_ID = 'ub-akun-menu-style';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
 
   function injectStyle() {
     if (document.getElementById(STYLE_ID)) return;
@@ -27,15 +28,18 @@
       .ub-akun-pass-box.open { display: flex; }
       .ub-akun-field { position: relative; display: flex; align-items: center; }
       .ub-akun-input {
-        width: 100%; padding: 9px 38px 9px 11px; border-radius: 10px;
+        width: 100%; padding: 9px 40px 9px 11px; border-radius: 10px;
         border: 1px solid #d1d5db; background: #fff; color: #111827;
         font-size: 13px; box-sizing: border-box; outline: none;
       }
       .ub-akun-input:focus { border-color: #059669; box-shadow: 0 0 0 2px rgba(5,150,105,.18); }
       .ub-akun-eye {
-        position: absolute; right: 6px; padding: 4px 6px; border: none;
-        background: transparent; color: #6b7280; font-size: 12px; cursor: pointer;
+        position: absolute; right: 4px; width: 32px; height: 32px;
+        display: inline-flex; align-items: center; justify-content: center;
+        border: none; border-radius: 8px; background: transparent;
+        color: #6b7280; cursor: pointer;
       }
+      .ub-akun-eye:active { background: #e5e7eb; color: #111827; }
       .ub-akun-pass-msg { font-size: 12px; line-height: 1.35; display: none; }
       .ub-akun-pass-msg.err { display: block; color: #b91c1c; }
       .ub-akun-pass-msg.ok { display: block; color: #047857; font-weight: 600; }
@@ -47,6 +51,48 @@
       .ub-akun-btn-save:disabled { opacity: .65; cursor: not-allowed; }
     `;
     document.head.appendChild(style);
+  }
+
+  function createEyeIcon(visible) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const pathEye = document.createElementNS(SVG_NS, 'path');
+    pathEye.setAttribute(
+      'd',
+      'M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z'
+    );
+    const circlePupil = document.createElementNS(SVG_NS, 'circle');
+    circlePupil.setAttribute('cx', '12');
+    circlePupil.setAttribute('cy', '12');
+    circlePupil.setAttribute('r', '3');
+    svg.append(pathEye, circlePupil);
+
+    if (visible) {
+      const lineSlash = document.createElementNS(SVG_NS, 'line');
+      lineSlash.setAttribute('x1', '3');
+      lineSlash.setAttribute('y1', '3');
+      lineSlash.setAttribute('x2', '21');
+      lineSlash.setAttribute('y2', '21');
+      svg.appendChild(lineSlash);
+    }
+    return svg;
+  }
+
+  function setEyeButtonState(btn, visible) {
+    const label = visible ? 'Sembunyikan password' : 'Tampilkan password';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('title', label);
+    btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+    btn.replaceChildren(createEyeIcon(visible));
   }
 
   function getAuthClient() {
@@ -75,11 +121,11 @@
     const eye = document.createElement('button');
     eye.type = 'button';
     eye.className = 'ub-akun-eye';
-    eye.textContent = 'Lihat';
+    setEyeButtonState(eye, false);
     eye.addEventListener('click', () => {
       const show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
-      eye.textContent = show ? 'Tutup' : 'Lihat';
+      setEyeButtonState(eye, show);
     });
     wrap.append(inp, eye);
     return { wrap, inp, eye };
@@ -100,7 +146,7 @@
     linkLeft.textContent = 'Lihat Katalog Toko';
     const linkRight = document.createElement('span');
     linkRight.className = 'ub-akun-sub';
-    linkRight.textContent = 'index.html ↗';
+    linkRight.textContent = 'index.html \u2197';
     link.append(linkLeft, linkRight);
 
     // 2. Toggle Ubah Password
@@ -112,7 +158,7 @@
     tLeft.textContent = 'Ubah Password';
     const tRight = document.createElement('span');
     tRight.className = 'ub-akun-sub';
-    tRight.textContent = 'Buka ▼';
+    tRight.textContent = 'Buka \u25bc';
     btnToggle.append(tLeft, tRight);
 
     const box = document.createElement('form');
@@ -135,7 +181,7 @@
 
     btnToggle.addEventListener('click', () => {
       const open = box.classList.toggle('open');
-      tRight.textContent = open ? 'Tutup ▲' : 'Buka ▼';
+      tRight.textContent = open ? 'Tutup \u25b2' : 'Buka \u25bc';
       if (open) {
         msg.className = 'ub-akun-pass-msg';
         msg.textContent = '';
@@ -177,8 +223,8 @@
         f2.inp.value = '';
         f1.inp.type = 'password';
         f2.inp.type = 'password';
-        f1.eye.textContent = 'Lihat';
-        f2.eye.textContent = 'Lihat';
+        setEyeButtonState(f1.eye, false);
+        setEyeButtonState(f2.eye, false);
         showMsg('Password berhasil diubah!', true);
       } catch (err) {
         showMsg('Gagal ubah password: ' + (err && err.message ? err.message : 'Coba lagi.'), false);
