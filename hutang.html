@@ -1832,35 +1832,6 @@ pantauAdmin(async allowed => {
 
 
 
-<script id="ub-mobile-shell-js">
-(() => {
-  const btn = document.getElementById('btn-logout-mobile-ub');
-  if (!btn) return;
-  btn.addEventListener('click', async () => {
-    if (btn.disabled) return;
-    if (!confirm('Keluar dari akun Admin?')) return;
-    btn.disabled = true;
-    btn.textContent = 'Keluar...';
-    try {
-      if (typeof db === 'undefined' || !db.auth) {
-        throw new Error('Koneksi sesi belum siap.');
-      }
-      const { error } = await db.auth.signOut();
-      if (error) throw error;
-      if (typeof _adminCache !== 'undefined') {
-        _adminCache = null;
-        _adminCacheAt = 0;
-      }
-      window.location.replace('index.html');
-    } catch (e) {
-      btn.disabled = false;
-      btn.textContent = 'Logout';
-      alert('Gagal logout: ' + (e && e.message ? e.message : 'Coba lagi.'));
-    }
-  });
-})();
-</script>
-
 <script id="ub-fab-modal-js">
 (() => {
   const panel = document.querySelector('div.note-left');
@@ -1941,97 +1912,7 @@ pantauAdmin(async allowed => {
   </div>
   <!-- END SAYA HUTANG -->
 
-<script id="ub-hutang-sync-js">
-(() => {
-  const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-  const hdr = document.getElementById('ub-mobile-header');
-  const hdrRow = hdr ? hdr.querySelector('.ub-mh-row') : null;
-  let pill = document.getElementById('ub-hutang-date-pill');
-  if (hdrRow && !pill) {
-    pill = document.createElement('div');
-    pill.id = 'ub-hutang-date-pill';
-    pill.setAttribute('aria-label', 'Tanggal hari ini');
-    hdrRow.appendChild(pill);
-  }
-
-  const sayaModal = document.getElementById('ub-saya-modal-hutang');
-  const btnSaya = document.getElementById('ub-btn-tab-saya');
-  const btnClose = document.getElementById('ub-close-saya-hutang');
-  const btnLogout = document.getElementById('ub-logout-saya-hutang');
-  const elTgl = document.getElementById('ub-saya-tgl-hutang');
-  const elEmail = document.getElementById('ub-saya-email-hutang');
-  const mqMobile = window.matchMedia('(max-width: 767px)');
-
-  function tglWib() {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
-    }).formatToParts(new Date());
-    const get = (t) => (parts.find((p) => p.type === t) || {}).value || '';
-    const d = Number(get('day'));
-    const m = Number(get('month'));
-    const y = Number(get('year'));
-    return `${d} ${BULAN_ID[m - 1] || get('month')} ${y}`;
-  }
-
-  function refreshDate() {
-    const teks = tglWib();
-    if (pill && pill.textContent !== teks) pill.textContent = teks;
-    if (elTgl && elTgl.textContent !== teks) elTgl.textContent = teks;
-  }
-
-  async function loadEmail() {
-    if (!elEmail) return;
-    try {
-      if (typeof db !== 'undefined' && db.auth && db.auth.getSession) {
-        const { data } = await db.auth.getSession();
-        const email = data && data.session && data.session.user ? data.session.user.email : '';
-        if (email) { elEmail.textContent = email; return; }
-      }
-    } catch (_) {}
-    elEmail.textContent = 'Admin UD. BILAL';
-  }
-
-  function openSaya() {
-    if (!sayaModal || !mqMobile.matches) return;
-    refreshDate();
-    loadEmail();
-    sayaModal.classList.add('ub-open');
-    document.body.classList.add('ub-modal-locked');
-  }
-
-  function closeSaya() {
-    if (!sayaModal) return;
-    sayaModal.classList.remove('ub-open');
-    document.body.classList.remove('ub-modal-locked');
-  }
-
-  refreshDate();
-  setInterval(refreshDate, 60000);
-
-  if (btnSaya) btnSaya.addEventListener('click', openSaya);
-  if (btnClose) btnClose.addEventListener('click', closeSaya);
-  if (sayaModal) sayaModal.addEventListener('click', (e) => { if (e.target === sayaModal) closeSaya(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSaya(); });
-
-  if (btnLogout) {
-    btnLogout.addEventListener('click', async () => {
-      if (btnLogout.disabled) return;
-      if (!confirm('Keluar dari akun Admin?')) return;
-      btnLogout.disabled = true;
-      btnLogout.textContent = 'Keluar...';
-      try {
-        if (typeof db === 'undefined' || !db.auth) throw new Error('Sesi belum siap.');
-        const { error } = await db.auth.signOut();
-        if (error) throw error;
-        window.location.replace('index.html');
-      } catch (err) {
-        btnLogout.disabled = false;
-        btnLogout.textContent = 'Logout';
-        alert('Gagal logout: ' + (err && err.message ? err.message : 'Coba lagi.'));
-      }
-    });
-  }
-})();
-</script>
+<script src="assets/js/utils.js?v=1"></script>
+<script src="assets/js/shell-mobile.js?v=1"></script>
 </body>
 </html>
