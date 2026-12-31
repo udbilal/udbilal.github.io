@@ -320,6 +320,198 @@
           margin-bottom: 0 !important;
         }
 
+        /* --- Tahap 2 & 3: Toolbar terjual, tombol ringkas hutang, konsistensi & grid lebar --- */
+        html body.ub-desktop-shell-active > .container > div.sales-header {
+          display: flex !important;
+          flex-wrap: wrap !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+          gap: 10px !important;
+          background: #ffffff !important;
+          background-image: none !important;
+          color: #111827 !important;
+          border: 1px solid #e5e7eb !important;
+          border-radius: 16px !important;
+          padding: 12px 16px !important;
+          margin: 0 0 16px 0 !important;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+          box-sizing: border-box !important;
+        }
+
+        html body.ub-desktop-shell-active > .container > div.sales-header > div.header-main {
+          order: 1 !important;
+          display: flex !important;
+          align-items: center !important;
+          flex-wrap: wrap !important;
+          gap: 8px !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          width: auto !important;
+        }
+
+        html body.ub-desktop-shell-active > .container > div.sales-header > div.header-main h1,
+        html body.ub-desktop-shell-active > .container > div.sales-header .btn-back,
+        html body.ub-desktop-shell-active > .container > div.sales-header .badge-toko {
+          display: none !important;
+        }
+
+        html body.ub-desktop-shell-active > .container > div.sales-header .tgl-wrap {
+          display: flex !important;
+          align-items: center !important;
+          flex-wrap: wrap !important;
+          gap: 8px !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+
+        html body.ub-desktop-shell-active > .container > div.sales-header .tgl-wrap::before {
+          content: "Tanggal";
+          font-size: 13px;
+          font-weight: 600;
+          color: #4b5563;
+        }
+
+        html body.ub-desktop-shell-active > .container > div.sales-header #inputTanggal {
+          width: auto !important;
+          min-width: 150px !important;
+          max-width: 180px !important;
+          margin: 0 !important;
+          padding: 7px 10px !important;
+          background: #f9fafb !important;
+          color: #111827 !important;
+          border: 1px solid #d1d5db !important;
+          border-radius: 10px !important;
+          font-size: 13px !important;
+          font-weight: 600 !important;
+          outline: none !important;
+        }
+
+        html body.ub-desktop-shell-active > .container > div.sales-header #inputTanggal:focus {
+          background: #ffffff !important;
+          border-color: #059669 !important;
+          box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.18) !important;
+        }
+
+        html body.ub-desktop-shell-active > .container > div.sales-header #labelHari,
+        html body.ub-desktop-shell-active > .container > div.sales-header .hari-badge {
+          background: #ecfdf5 !important;
+          color: #065f46 !important;
+          border: 1px solid #a7f3d0 !important;
+          border-radius: 9999px !important;
+          padding: 5px 12px !important;
+          font-size: 12px !important;
+          font-weight: 700 !important;
+          line-height: 1.2 !important;
+          white-space: nowrap !important;
+        }
+
+        html body.ub-desktop-shell-active > .container > div.sales-header > div.top-nav {
+          order: 2 !important;
+          display: flex !important;
+          align-items: center !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          width: auto !important;
+        }
+
+        html body.ub-desktop-shell-active > .container > div.sales-header .btn-csv {
+          display: inline-flex !important;
+          align-items: center !important;
+          gap: 6px !important;
+          background: #fef3c7 !important;
+          color: #92400e !important;
+          border: 1px solid #fcd34d !important;
+          border-radius: 10px !important;
+          padding: 8px 14px !important;
+          font-size: 13px !important;
+          font-weight: 700 !important;
+          line-height: 1.2 !important;
+          white-space: nowrap !important;
+          cursor: pointer !important;
+          box-shadow: none !important;
+        }
+
+        html body.ub-desktop-shell-active > .container > div.sales-header .btn-csv:hover {
+          background: #fde68a !important;
+        }
+
+        /* Seragamkan sudut, bayangan kartu & tombol Simpan dengan dashboard */
+        html body.ub-desktop-shell-active .card,
+        html body.ub-desktop-shell-active .sum-card,
+        html body.ub-desktop-shell-active .table-wrap,
+        html body.ub-desktop-shell-active .item {
+          border-color: #e5e7eb;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+
+        html body.ub-desktop-shell-active .action-bar #btnSimpan,
+        html body.ub-desktop-shell-active .action-bar .btn-add {
+          background: #059669 !important;
+          color: #ffffff !important;
+          border-radius: 12px !important;
+          padding: 9px 18px !important;
+          font-size: 13.5px !important;
+          font-weight: 600 !important;
+          box-shadow: none !important;
+        }
+
+        html body.ub-desktop-shell-active .action-bar #btnSimpan:hover,
+        html body.ub-desktop-shell-active .action-bar .btn-add:hover {
+          background: #047857 !important;
+        }
+
+        html body.ub-desktop-shell-active .action-bar #btnSimpan:disabled,
+        html body.ub-desktop-shell-active .action-bar .btn-add:disabled {
+          background: #6ee7b7 !important;
+        }
+
+        /* Ringkaskan tombol kartu pelanggan di desktop hutang.html */
+        html body.ub-desktop-shell-active .item .actions {
+          display: flex !important;
+          justify-content: flex-end !important;
+          align-items: center !important;
+          gap: 8px !important;
+          margin-top: 10px !important;
+        }
+
+        html body.ub-desktop-shell-active .item .actions button {
+          width: auto !important;
+          min-width: 0 !important;
+          padding: 7px 14px !important;
+          font-size: 12.5px !important;
+          font-weight: 600 !important;
+          border-radius: 10px !important;
+        }
+
+        /* Layout 2 kolom khusus layar lebar (laptop/PC >= 1180px) */
+        @media (min-width: 1180px) {
+          body.ub-desktop-shell-active > .wrap,
+          body.ub-desktop-shell-active > .container {
+            max-width: 1280px !important;
+            margin: 0 auto !important;
+          }
+
+          body.ub-desktop-shell-active .note-grid,
+          body.ub-desktop-shell-active .pos-grid {
+            display: grid !important;
+            grid-template-columns: minmax(340px, 380px) minmax(0, 1fr) !important;
+            gap: 16px !important;
+            align-items: start !important;
+          }
+
+          body.ub-desktop-shell-active .note-left,
+          body.ub-desktop-shell-active .pos-left,
+          body.ub-desktop-shell-active .note-right,
+          body.ub-desktop-shell-active .pos-right {
+            min-width: 0 !important;
+          }
+
+          body.ub-desktop-shell-active .note-left > .card,
+          body.ub-desktop-shell-active .pos-left > .card {
+            margin-bottom: 0 !important;
+          }
+        }
+
         #ub-desktop-pass-modal {
           position: fixed;
           inset: 0;

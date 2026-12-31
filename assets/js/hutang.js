@@ -112,7 +112,7 @@
     const j = fmtJam(jamVal);
     if (!t) return '-';
     const p = t.split('-');
-    const dmy = p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : t;
+    const dmy = p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : t;
     return j ? `${dmy} • ${j}` : dmy;
   }
 
@@ -214,7 +214,7 @@
     busy = state;
     if (elBtnSimpan) {
       elBtnSimpan.disabled = state;
-      elBtnSimpan.textContent = state ? 'Menyimpan...' : '+ Simpan';
+      elBtnSimpan.textContent = state ? 'Menyimpan...' : 'Simpan';
     }
     if (elBtnTambahBarang) elBtnTambahBarang.disabled = state;
     elDaftarBarang.querySelectorAll('input, button').forEach((el) => {
