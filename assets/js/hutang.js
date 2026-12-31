@@ -325,7 +325,9 @@
 
     const divMeta = document.createElement('div');
     divMeta.className = 'meta';
-    divMeta.textContent = `${totalCatatan} catatan • Sejak ${fmtTglJam(tglAcuan)} • ${hari}\u00A0hari`;
+    const jamAcuan = card.last_jam || card.jam_acuan || card.jam || '';
+    const tglTampil = card.last_tgl ? fmtTgl(card.last_tgl) : tglAcuan;
+    divMeta.textContent = `${totalCatatan} catatan • ${fmtTglJam(tglTampil, jamAcuan)} • ${hari}\u00A0hari`;
     left.appendChild(divMeta);
 
     const right = document.createElement('div');
