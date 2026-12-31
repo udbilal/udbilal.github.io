@@ -325,7 +325,7 @@
 
     const divMeta = document.createElement('div');
     divMeta.className = 'meta';
-    divMeta.textContent = `${totalCatatan} catatan • Sejak ${fmtTglJam(tglAcuan)} • Sudah ${hari} hari`;
+    divMeta.textContent = `${totalCatatan} catatan • Sejak ${fmtTglJam(tglAcuan)} • ${hari}\u00A0hari`;
     left.appendChild(divMeta);
 
     const right = document.createElement('div');
