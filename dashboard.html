@@ -841,14 +841,10 @@
         <h3 id="saya-modal-title" class="text-sm font-bold text-gray-800">Akun Saya</h3>
         <button id="btn-close-saya" type="button" aria-label="Tutup" class="w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-xl leading-none flex items-center justify-center">&times;</button>
       </div>
-      <div class="p-5 space-y-4">
-        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-100">
-          <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shrink-0">UB</div>
+      <div class="p-4 space-y-2.5">
+        <div class="flex items-center p-3.5 rounded-xl bg-emerald-50 border border-emerald-100">
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
-              <span class="text-sm font-bold text-emerald-900 truncate">UD. BILAL</span>
-              <span class="text-[9px] font-bold bg-amber-300 text-amber-950 px-1.5 py-0.5 rounded shrink-0">ADMIN</span>
-            </div>
+            <div class="text-sm font-bold text-emerald-900 truncate">UD. BILAL</div>
             <p id="saya-admin-email" class="text-xs text-emerald-800 truncate mt-0.5">Admin Toko</p>
           </div>
         </div>
@@ -917,9 +913,11 @@
     async function muatInfoAdmin() {
       if (!sayaEmail) return;
       try {
-        const client = (typeof supabaseClient !== 'undefined' && supabaseClient)
-          ? supabaseClient
-          : window.supabaseClient;
+        const client = (typeof db !== 'undefined' && db && db.auth)
+          ? db
+          : ((typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.auth)
+            ? supabaseClient
+            : (window.supabaseClient || window.__ubAkunSb || null));
         if (client && client.auth && client.auth.getSession) {
           const { data } = await client.auth.getSession();
           const email = data && data.session && data.session.user ? data.session.user.email : '';
