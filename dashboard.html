@@ -557,25 +557,24 @@
   </style>
 <style id="ub-aside-stretch-fix">
 @media (min-width: 768px) {
-  #app-view {
+  body {
+    padding-bottom: 32px !important;
+  }
+  #app-view:not(.hidden) {
     display: flex !important;
     align-items: stretch !important;
-    min-height: 100vh !important;
+    min-height: 0 !important;
+    height: auto !important;
   }
   #app-view > aside {
     position: relative !important;
     top: auto !important;
     height: auto !important;
-    min-height: 100% !important;
+    min-height: 0 !important;
     align-self: stretch !important;
     display: flex !important;
     flex-direction: column !important;
-  }
-  #app-view > aside > .ub-aside-sticky {
-    position: sticky !important;
-    top: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
+    border-bottom: 1px solid #e5e7eb !important;
   }
   #app-view > aside nav {
     flex: 0 0 auto !important;
@@ -583,6 +582,12 @@
   #app-view > aside > div:last-child,
   #app-view > aside .border-t {
     margin-top: 0 !important;
+  }
+  #app-view > .flex-1,
+  #app-view main {
+    min-height: 0 !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
   }
 }
 </style>
