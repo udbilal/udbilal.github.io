@@ -122,12 +122,66 @@
         }
 
         #ub-desktop-sidebar .ub-ds-brand {
-          padding: 20px;
-          border-bottom: 1px solid #f3f4f6;
+          height: 72px;
+          padding: 0 20px;
+          border-bottom: 1px solid #e5e7eb;
           display: flex;
           align-items: center;
           gap: 12px;
           flex-shrink: 0;
+          box-sizing: border-box;
+        }
+
+        #ub-desktop-topbar {
+          display: none;
+        }
+
+        body.ub-desktop-shell-active #ub-desktop-topbar {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+          gap: 16px !important;
+          height: 72px !important;
+          margin: 0 !important;
+          padding: 0 24px !important;
+          background: #ffffff !important;
+          border: 0 !important;
+          border-bottom: 1px solid #e5e7eb !important;
+          border-radius: 0 !important;
+          box-shadow: none !important;
+          position: sticky;
+          top: 0;
+          z-index: 30;
+          box-sizing: border-box !important;
+          font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+
+        #ub-desktop-topbar .ub-ds-topbar-title {
+          margin: 0 !important;
+          padding: 0 !important;
+          font-size: 18px !important;
+          font-weight: 700 !important;
+          color: #064e3b !important;
+          line-height: 1.25 !important;
+        }
+
+        #ub-desktop-topbar .ub-ds-topbar-sub {
+          margin: 2px 0 0 !important;
+          padding: 0 !important;
+          font-size: 12px !important;
+          font-weight: 400 !important;
+          color: #6b7280 !important;
+          line-height: 1.25 !important;
+        }
+
+        #ub-desktop-topbar .ub-ds-topbar-badge {
+          font-size: 14px !important;
+          font-weight: 500 !important;
+          background: #ecfdf5 !important;
+          color: #065f46 !important;
+          padding: 6px 14px !important;
+          border-radius: 9999px !important;
+          white-space: nowrap !important;
         }
 
         #ub-desktop-sidebar .ub-ds-logo {
@@ -416,6 +470,7 @@
 
       @media (max-width: 767px) {
         #ub-desktop-sidebar,
+          #ub-desktop-topbar,
         #ub-desktop-pass-modal {
           display: none !important;
         }
@@ -619,6 +674,43 @@
     }
   }
 
+  function ensureTopbar(page) {
+    if (page === 'dashboard') return;
+    let topbar = document.getElementById('ub-desktop-topbar');
+    if (topbar) return;
+    const meta = {
+      hutang: { title: 'Catatan Hutang', sub: 'Catat dan kelola hutang pelanggan' },
+      terjual: { title: 'Catatan Penjualan', sub: 'Catat barang terjual dan pantau omzet' }
+    }[page];
+    if (!meta) return;
+
+    topbar = document.createElement('div');
+    topbar.id = 'ub-desktop-topbar';
+    topbar.setAttribute('role', 'banner');
+
+    const left = document.createElement('div');
+    const title = document.createElement('div');
+    title.className = 'ub-ds-topbar-title';
+    title.textContent = meta.title;
+    const sub = document.createElement('div');
+    sub.className = 'ub-ds-topbar-sub';
+    sub.textContent = meta.sub;
+    left.append(title, sub);
+
+    const badge = document.createElement('span');
+    badge.className = 'ub-ds-topbar-badge';
+    badge.textContent = 'Admin UD. BILAL';
+
+    topbar.append(left, badge);
+
+    const aside = document.getElementById('ub-desktop-sidebar');
+    if (aside && aside.parentNode) {
+      aside.insertAdjacentElement('afterend', topbar);
+    } else {
+      document.body.insertBefore(topbar, document.body.firstChild);
+    }
+  }
+
   function buildSidebar(page) {
     injectStyle();
     document.body.classList.add('ub-desktop-shell-active');
@@ -738,7 +830,8 @@
     }
     if (MQ.matches) {
       buildSidebar(page);
-    } else {
+    ensureTopbar(page);
+      } else {
       document.body.classList.remove('ub-desktop-shell-active');
       const modal = document.getElementById('ub-desktop-pass-modal');
       if (modal) modal.classList.remove('open');

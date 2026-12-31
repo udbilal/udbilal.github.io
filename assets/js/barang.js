@@ -389,10 +389,15 @@
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'ub-desktop-pagination';
-      bar.className = 'hidden md:flex items-center justify-between gap-3 px-5 py-3.5 bg-white border-t border-gray-100 rounded-b-2xl text-sm';
-      const anchor = sentinel && sentinel.parentNode ? sentinel : (tbodyDesktop ? tbodyDesktop.closest('table') : null);
-      if (anchor && anchor.parentNode) {
-        anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+      bar.className = 'hidden md:flex items-center justify-between gap-3 px-5 py-3.5 bg-gray-50/70 border-t border-gray-200 text-sm';
+      const tableWrap = tbodyDesktop ? tbodyDesktop.closest('div') : null;
+      if (tableWrap) {
+        tableWrap.appendChild(bar);
+      } else {
+        const anchor = sentinel && sentinel.parentNode ? sentinel : (tbodyDesktop ? tbodyDesktop.closest('table') : null);
+        if (anchor && anchor.parentNode) {
+          anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+        }
       }
     }
 
