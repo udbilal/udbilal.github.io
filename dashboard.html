@@ -853,8 +853,9 @@
           </div>
         </div>
         <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-gray-50 border border-gray-100 text-xs">
-          <span class="text-gray-500">Tanggal (WIB)</span>
-          <span id="saya-tanggal-wib" class="font-semibold text-gray-800">-</span>
+          <span class="text-gray-500">Login Terakhir</span>
+          <span id="saya-tanggal-wib" hidden aria-hidden="true" style="display:none;">-</span>
+          <span id="saya-login-terakhir" class="font-semibold text-gray-800 tabular-nums">-</span>
         </div>
         <button id="btn-logout-mobile" type="button" class="w-full py-2.5 rounded-xl bg-red-50 hover:bg-red-100 active:bg-red-200 border border-red-200 text-red-600 text-sm font-semibold transition flex items-center justify-center gap-2">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
@@ -970,7 +971,7 @@
     else if (mqMobile.addListener) mqMobile.addListener(onMq);
   })();
   </script>
-  <script src="assets/js/akun-menu.js?v=1"></script>
+  <script src="assets/js/akun-menu.js?v=2"></script>
   <script src="assets/js/desktop-shell.js?v=7"></script>
 </body>
 </html>

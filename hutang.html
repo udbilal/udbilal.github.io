@@ -1451,8 +1451,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
         </div>
       </div>
       <div class="ub-saya-row">
-        <span style="color:#6b7280;">Tanggal (WIB)</span>
-        <span id="ub-saya-tgl-hutang" style="font-weight:600;color:#1f2937;">-</span>
+        <span style="color:#6b7280;">Login Terakhir</span>
+        <span id="ub-saya-tgl-hutang" hidden aria-hidden="true" style="display:none;">-</span>
+        <span id="ub-saya-login-hutang" style="font-weight:600;color:#1f2937;font-variant-numeric:tabular-nums;">-</span>
       </div>
       <button id="ub-logout-saya-hutang" type="button">Logout</button>
     </div>
@@ -1460,7 +1461,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <!-- END SAYA HUTANG -->
 
 <script src="assets/js/shell-mobile.js?v=1"></script>
-  <script src="assets/js/akun-menu.js?v=1"></script>
+  <script src="assets/js/akun-menu.js?v=2"></script>
   <script src="assets/js/desktop-shell.js?v=7"></script>
 </body>
 </html>
