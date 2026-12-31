@@ -580,8 +580,15 @@
     flex: 0 0 auto !important;
   }
   #app-view > aside > div:last-child,
-  #app-view > aside .border-t {
+  #app-view > aside > .border-t {
     margin-top: 0 !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+  }
+  #app-view > aside #btn-logout-desktop {
+    margin-top: auto !important;
   }
   #app-view > .flex-1,
   #app-view main {
@@ -964,6 +971,6 @@
   })();
   </script>
   <script src="assets/js/akun-menu.js?v=1"></script>
-  <script src="assets/js/desktop-shell.js?v=4"></script>
+  <script src="assets/js/desktop-shell.js?v=5"></script>
 </body>
 </html>

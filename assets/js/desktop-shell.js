@@ -93,22 +93,25 @@
         }
 
         body.ub-desktop-shell-active {
+          position: relative !important;
           margin: 0 !important;
-          padding: 0 0 0 240px !important;
+          padding: 0 0 32px 240px !important;
           display: block !important;
-          min-height: 100vh;
+          min-height: 0 !important;
+          height: auto !important;
           background: #f3f5f4;
           overflow-x: hidden;
         }
 
         #ub-desktop-sidebar {
-          position: fixed;
+          position: absolute;
           top: 0;
           left: 0;
-          bottom: 0;
+          bottom: 32px;
           width: 240px;
           background: #ffffff;
           border-right: 1px solid #e5e7eb;
+          border-bottom: 1px solid #e5e7eb;
           display: flex;
           flex-direction: column;
           overflow-y: auto;
@@ -184,7 +187,7 @@
           display: flex;
           flex-direction: column;
           gap: 4px;
-          flex: 0 0 auto;
+          flex: 1 1 auto;
         }
 
         #ub-desktop-sidebar .ub-ds-link,
@@ -230,6 +233,7 @@
 
         #ub-desktop-sidebar .ub-ds-logout {
           color: #dc2626;
+          margin-top: auto;
         }
 
         #ub-desktop-sidebar .ub-ds-logout:hover {
@@ -251,8 +255,15 @@
           width: 100% !important;
           max-width: none !important;
           margin: 0 !important;
-          padding: 24px 24px 56px !important;
+          padding: 24px 24px 0 !important;
           box-sizing: border-box !important;
+        }
+
+        body.ub-desktop-shell-active > .wrap > :last-child,
+        body.ub-desktop-shell-active > main > :last-child,
+        body.ub-desktop-shell-active > .page-wrap > :last-child,
+        body.ub-desktop-shell-active > .container > :last-child {
+          margin-bottom: 0 !important;
         }
 
         #ub-desktop-pass-modal {
