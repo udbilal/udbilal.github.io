@@ -206,9 +206,9 @@
     const st = document.createElement('style');
     st.id = 'ub-antidobel-style';
     st.textContent = [
-      '.nama-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
-      '.btn-add-person{background:#dcfce7;color:#15803d;border:1px solid #86efac;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:800;line-height:1.3;cursor:pointer;white-space:nowrap;flex-shrink:0}',
-      '.btn-add-person:hover{background:#bbf7d0}',
+      '.btn-add-person{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;background:#f0fdf4;color:#15803d;border:1.5px dashed #86efac;border-radius:10px;padding:8px 10px;margin:0 0 6px;font-size:12px;font-weight:800;line-height:1.2;cursor:pointer;text-align:center}',
+      '.btn-add-person:hover{background:#dcfce7}',
+      '.btn-add-person:active{background:#bbf7d0}',
       '.btn-add-person:disabled{opacity:.55;cursor:not-allowed}',
       '.ub-saran-wrap{grid-column:1 / -1;margin-top:4px;margin-bottom:2px;font-size:12px}',
       '.ub-saran-wrap.is-add{margin-top:-3px;margin-bottom:0}',
@@ -714,20 +714,10 @@
     head.className = 'item-head';
 
     const left = document.createElement('div');
-    const divNamaRow = document.createElement('div');
-    divNamaRow.className = 'nama-row';
     const divNama = document.createElement('div');
     divNama.className = 'nama';
     divNama.textContent = namaTampil;
-    const btnAddPerson = document.createElement('button');
-    btnAddPerson.type = 'button';
-    btnAddPerson.className = 'btn-add-person';
-    btnAddPerson.dataset.key = key;
-    btnAddPerson.disabled = busy;
-    btnAddPerson.textContent = '+ Tambah';
-    btnAddPerson.setAttribute('aria-label', `Tambah hutang untuk ${namaTampil}`);
-    divNamaRow.append(divNama, btnAddPerson);
-    left.appendChild(divNamaRow);
+    left.appendChild(divNama);
 
     if (daftarBarang) {
       const divBrg = document.createElement('div');
@@ -776,10 +766,17 @@
 
     const riwayatEl = document.createElement('div');
     riwayatEl.className = isOpen ? 'riwayat open' : 'riwayat';
+    const btnAddPerson = document.createElement('button');
+    btnAddPerson.type = 'button';
+    btnAddPerson.className = 'btn-add-person';
+    btnAddPerson.dataset.key = key;
+    btnAddPerson.disabled = busy;
+    btnAddPerson.textContent = '+ Tambah Catatan';
+    btnAddPerson.setAttribute('aria-label', `Tambah hutang untuk ${namaTampil}`);
     const rowsEl = document.createElement('div');
     const footEl = document.createElement('div');
     footEl.style.cssText = 'text-align:center;font-size:12px;color:#6b7280;padding-top:6px;';
-    riwayatEl.append(rowsEl, footEl);
+    riwayatEl.append(btnAddPerson, rowsEl, footEl);
 
     itemEl.append(head, actions, riwayatEl);
 
