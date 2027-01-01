@@ -63,8 +63,16 @@
   let cardCursor = null; // { tgl, jam, key }
 
   const openRiwayat = new Set();
-  const cardRefs = new Map(); // norm_key -> { el, btnDetail, riwayatEl, rowsEl, footEl, totalCatatan, namaDisplay }
+  const cardRefs = new Map(); // norm_key -> { el, btnDetail, riwayatEl, rowsEl, footEl, totalCatatan, sisa, namaDisplay }
   const rincianState = new Map(); // norm_key -> { loaded, loading, hasMore, cursor, items: Map(id -> item), version }
+  const remoteNames = new Map(); // norm_key -> { key, nama, totalCatatan: null, sisa: null }
+  let prefilledFromCard = false;
+  let editOrigKey = null;
+  let editOrigNama = '';
+  let editOrigCount = 0;
+  let checkingMirip = false;
+  let saranTimer = null;
+  let saranVersion = 0;
 
   let sentinelObserver = null;
 
@@ -73,21 +81,416 @@
   elSentinel.id = 'ub-hutang-sentinel';
   elSentinel.style.cssText = 'text-align:center;color:#6b7280;font-size:12px;padding:10px 6px;';
 
-  // --- Helper Format & Normalisasi ---
+  // --- Helper Format, Normalisasi & Anti-Dobel Nama ---
+  const STOP_KATA = new Set([
+    'pak', 'bu', 'buk', 'ibu', 'bg', 'bang', 'kak', 'mas',
+    'mbak', 'om', 'lek', 'cek', 'haji', 'hj', 'ust', 'toke', 'tokeh', 'bapak'
+  ]);
+  const MAX_CHIPS_AKTIF = 12;
+  const MAX_MIRIP_TAMPIL = 3;
+
   function bulat2(n) {
     return Math.round((Number(n) || 0) * 100) / 100;
   }
 
+  function bersihSpasi(str) {
+    return String(str || '')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/\u00A0/g, ' ')
+      .trim()
+      .replace(/\s+/g, ' ');
+  }
+
   function normKey(str) {
-    return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    return bersihSpasi(str).toLowerCase();
   }
 
   function titleCase(str) {
-    return String(str || '')
-      .trim()
+    return bersihSpasi(str)
       .toLowerCase()
-      .replace(/\s+/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function jarakEdit(a, b) {
+    if (a === b) return 0;
+    const la = a.length;
+    const lb = b.length;
+    if (la === 0) return lb;
+    if (lb === 0) return la;
+    if (Math.abs(la - lb) > 2) return 3;
+    let prev = Array.from({ length: lb + 1 }, (_, j) => j);
+    for (let i = 1; i <= la; i++) {
+      const cur = [i];
+      let rowMin = i;
+      const ca = a.charCodeAt(i - 1);
+      for (let j = 1; j <= lb; j++) {
+        const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+        const val = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        cur.push(val);
+        if (val < rowMin) rowMin = val;
+      }
+      if (rowMin > 2) return 3;
+      prev = cur;
+    }
+    return prev[lb];
+  }
+
+  function skorMiripNama(inputKey, candKey) {
+    if (!inputKey || !candKey || inputKey === candKey) return 0;
+    const compIn = inputKey.replace(/ /g, '');
+    const compC = candKey.replace(/ /g, '');
+    if (compIn && compIn === compC) return 100;
+    if ((inputKey.length >= 4 && candKey.includes(inputKey)) || (candKey.length >= 4 && inputKey.includes(candKey))) {
+      return 90;
+    }
+    const ti = inputKey.split(' ').filter((w) => w.length >= 3 && !STOP_KATA.has(w));
+    const tc = candKey.split(' ').filter((w) => w.length >= 3 && !STOP_KATA.has(w));
+    if (ti.length && tc.length) {
+      const si = new Set(ti);
+      const sc = new Set(tc);
+      if (ti.every((w) => sc.has(w)) || tc.every((w) => si.has(w))) return 85;
+    }
+    const mx = Math.max(compIn.length, compC.length);
+    const d = jarakEdit(compIn, compC);
+    if (mx >= 4 && mx <= 6 && d === 1) return 75;
+    if (mx >= 7 && d <= 2) return d === 1 ? 75 : 65;
+    return 0;
+  }
+
+  function daftarSemuaKandidat() {
+    const out = [];
+    const seen = new Set();
+    for (const [k, ref] of cardRefs.entries()) {
+      const nk = normKey(ref.namaDisplay || k);
+      if (!nk || seen.has(nk)) continue;
+      seen.add(nk);
+      out.push({ key: k, nk, nama: ref.namaDisplay, totalCatatan: ref.totalCatatan, sisa: ref.sisa });
+    }
+    for (const [rk, info] of remoteNames.entries()) {
+      const nk = normKey(info.nama || rk);
+      if (!nk || seen.has(nk)) continue;
+      seen.add(nk);
+      out.push({ key: rk, nk, nama: info.nama, totalCatatan: null, sisa: null });
+    }
+    return out;
+  }
+
+  function cariKandidatNama(rawNama, excludeKey) {
+    const ik = normKey(rawNama);
+    const ex = excludeKey ? normKey(excludeKey) : null;
+    if (!ik) return { exact: null, mirip: [] };
+    const semua = daftarSemuaKandidat();
+    let exact = null;
+    const mirip = [];
+    for (const cand of semua) {
+      if (cand.nk === ik) {
+        if (!exact) exact = cand;
+        continue;
+      }
+      if (ex && cand.nk === ex) continue;
+      const skor = skorMiripNama(ik, cand.nk);
+      if (skor > 0) mirip.push({ ...cand, skor });
+    }
+    mirip.sort((a, b) => b.skor - a.skor || a.nama.localeCompare(b.nama, 'id'));
+    return { exact, mirip: mirip.slice(0, MAX_MIRIP_TAMPIL) };
+  }
+
+  function formatLabelKandidat(c) {
+    if (typeof c.totalCatatan === 'number' && typeof c.sisa === 'number') {
+      return `${c.nama} (${c.totalCatatan} catatan • ${U.formatRp(c.sisa)})`;
+    }
+    return c.nama;
+  }
+
+  if (!document.getElementById('ub-antidobel-style')) {
+    const st = document.createElement('style');
+    st.id = 'ub-antidobel-style';
+    st.textContent = [
+      '.nama-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
+      '.btn-add-person{background:#dcfce7;color:#15803d;border:1px solid #86efac;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:800;line-height:1.3;cursor:pointer;white-space:nowrap;flex-shrink:0}',
+      '.btn-add-person:hover{background:#bbf7d0}',
+      '.btn-add-person:disabled{opacity:.55;cursor:not-allowed}',
+      '.ub-saran-wrap{grid-column:1 / -1;margin-top:4px;margin-bottom:2px;font-size:12px}',
+      '.ub-saran-wrap.is-add{margin-top:-3px;margin-bottom:0}',
+      '.ub-saran-box{border-radius:10px;padding:7px 9px;line-height:1.35}',
+      '.ub-saran-box.is-exact{background:#ecfdf5;border:1px solid #86efac;color:#166534;font-weight:700}',
+      '.ub-saran-box.is-warn{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;font-weight:700}',
+      '.ub-saran-box.is-list{background:#f8faf9;border:1px solid #e5ebe7;color:#4b5563}',
+      '.ub-saran-box.is-info{background:#f3f4f6;border:1px solid #e5e7eb;color:#4b5563;font-weight:600}',
+      '.ub-saran-title{font-size:11px;font-weight:800;margin-bottom:5px;display:block}',
+      '.ub-saran-chips{display:flex;flex-wrap:wrap;gap:6px}',
+      '.ub-saran-chip{background:#fff;color:#15803d;border:1px solid #86efac;border-radius:99px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.ub-saran-chip:hover{background:#dcfce7}',
+      '.ub-saran-chip.is-warn{color:#92400e;border-color:#fbbf24}',
+      '.ub-saran-chip.is-warn:hover{background:#fef3c7}',
+      '.ub-saran-chip:disabled{opacity:.55;cursor:not-allowed}',
+      '.ub-saran-clear{background:#fff;color:#166534;border:1px solid #86efac;border-radius:7px;padding:2px 7px;font-size:11px;font-weight:800;margin-left:6px;cursor:pointer}',
+      '#ub-konf-dobel{z-index:2000}',
+      '#ub-konf-dobel .ub-konf-desc{font-size:13px;color:#374151;line-height:1.45;margin:0 0 10px}',
+      '#ub-konf-dobel .ub-konf-list{display:flex;flex-direction:column;gap:7px;margin-top:8px}',
+      '#ub-konf-dobel .ub-konf-btn{width:100%;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;border:none;text-align:center}',
+      '#ub-konf-dobel .ub-konf-merge{background:#059669;color:#fff}',
+      '#ub-konf-dobel .ub-konf-new{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}',
+      '#ub-konf-dobel .ub-konf-cancel{background:#f3f4f6;color:#374151}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  const elAddSaran = document.createElement('div');
+  elAddSaran.className = 'ub-saran-wrap is-add';
+  elNama.insertAdjacentElement('afterend', elAddSaran);
+
+  let elEditSaran = null;
+  if (elEditNama) {
+    elEditNama.setAttribute('autocomplete', 'off');
+    elEditSaran = document.createElement('div');
+    elEditSaran.className = 'ub-saran-wrap';
+    elEditNama.insertAdjacentElement('afterend', elEditSaran);
+  }
+
+  const elKonfModal = document.createElement('div');
+  elKonfModal.className = 'modal';
+  elKonfModal.id = 'ub-konf-dobel';
+  elKonfModal.setAttribute('role', 'dialog');
+  elKonfModal.setAttribute('aria-modal', 'true');
+  elKonfModal.setAttribute('aria-label', 'Cegah Nama Dobel');
+  const elKonfBox = document.createElement('div');
+  elKonfBox.className = 'modal-box';
+  const elKonfTitle = document.createElement('h3');
+  elKonfTitle.textContent = 'Mirip Nama yang Sudah Ada';
+  const elKonfDesc = document.createElement('p');
+  elKonfDesc.className = 'ub-konf-desc';
+  const elKonfList = document.createElement('div');
+  elKonfList.className = 'ub-konf-list';
+  elKonfBox.append(elKonfTitle, elKonfDesc, elKonfList);
+  elKonfModal.appendChild(elKonfBox);
+  document.body.appendChild(elKonfModal);
+
+  let konfCallback = null;
+  function tutupKonfirmasiDobel() {
+    elKonfModal.classList.remove('show');
+    elKonfList.replaceChildren();
+    konfCallback = null;
+  }
+
+  function bukaKonfirmasiDobel(namaBaru, daftarMirip, onPilih) {
+    elKonfDesc.textContent = `Nama "${namaBaru}" mirip dengan pelanggan yang sudah tercatat. Pilih gabung agar tidak muncul 2 kartu dobel:`;
+    elKonfList.replaceChildren();
+    konfCallback = onPilih;
+
+    for (const c of daftarMirip) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ub-konf-btn ub-konf-merge';
+      btn.disabled = busy;
+      btn.textContent = `Gabung ke "${formatLabelKandidat(c)}"`;
+      btn.addEventListener('click', () => {
+        const cb = konfCallback;
+        tutupKonfirmasiDobel();
+        if (cb) cb(c.nama);
+      });
+      elKonfList.appendChild(btn);
+    }
+
+    const btnBaru = document.createElement('button');
+    btnBaru.type = 'button';
+    btnBaru.className = 'ub-konf-btn ub-konf-new';
+    btnBaru.disabled = busy;
+    btnBaru.textContent = `Tetap "${namaBaru}" (orang berbeda)`;
+    btnBaru.addEventListener('click', () => {
+      const cb = konfCallback;
+      tutupKonfirmasiDobel();
+      if (cb) cb(namaBaru);
+    });
+
+    const btnBatal = document.createElement('button');
+    btnBatal.type = 'button';
+    btnBatal.className = 'ub-konf-btn ub-konf-cancel';
+    btnBatal.textContent = 'Batal';
+    btnBatal.addEventListener('click', () => {
+      const cb = konfCallback;
+      tutupKonfirmasiDobel();
+      if (cb) cb(null);
+    });
+
+    elKonfList.append(btnBaru, btnBatal);
+    elKonfModal.classList.add('show');
+  }
+
+  elKonfModal.addEventListener('click', (e) => {
+    if (e.target === elKonfModal) {
+      const cb = konfCallback;
+      tutupKonfirmasiDobel();
+      if (cb) cb(null);
+    }
+  });
+
+  function perbaruiSaranNama(mode) {
+    const isEdit = mode === 'edit';
+    const inp = isEdit ? elEditNama : elNama;
+    const container = isEdit ? elEditSaran : elAddSaran;
+    if (!inp || !container) return;
+
+    container.replaceChildren();
+    const rawVal = inp.value;
+    const ik = normKey(rawVal);
+
+    if (!ik) {
+      const aktif = Array.from(cardRefs.values()).slice(0, MAX_CHIPS_AKTIF);
+      if (!aktif.length) return;
+      const box = document.createElement('div');
+      box.className = 'ub-saran-box is-list';
+      const ttl = document.createElement('span');
+      ttl.className = 'ub-saran-title';
+      ttl.textContent = 'Pilih cepat pelanggan aktif:';
+      const chips = document.createElement('div');
+      chips.className = 'ub-saran-chips';
+      for (const ref of aktif) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'ub-saran-chip';
+        chip.disabled = busy;
+        chip.textContent = ref.namaDisplay;
+        chip.addEventListener('click', () => {
+          if (busy) return;
+          inp.value = ref.namaDisplay;
+          if (!isEdit) prefilledFromCard = true;
+          perbaruiSaranNama(mode);
+          if (!isEdit) elDaftarBarang.querySelector('.inp-barang')?.focus();
+        });
+        chips.appendChild(chip);
+      }
+      box.append(ttl, chips);
+      container.appendChild(box);
+      return;
+    }
+
+    if (isEdit && editOrigKey && ik === editOrigKey) {
+      const miripLain = cariKandidatNama(rawVal, editOrigKey).mirip;
+      if (miripLain.length === 0) {
+        const box = document.createElement('div');
+        box.className = 'ub-saran-box is-info';
+        box.textContent = `Tetap di kartu ${editOrigNama || titleCase(rawVal)}.`;
+        container.appendChild(box);
+        return;
+      }
+      const box = document.createElement('div');
+      box.className = 'ub-saran-box is-warn';
+      const ttl = document.createElement('span');
+      ttl.className = 'ub-saran-title';
+      ttl.textContent = '⚠ Mirip nama lain (ketuk jika orang yang sama):';
+      const chips = document.createElement('div');
+      chips.className = 'ub-saran-chips';
+      for (const c of miripLain) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'ub-saran-chip is-warn';
+        chip.disabled = busy;
+        chip.textContent = `Pakai: ${formatLabelKandidat(c)}`;
+        chip.addEventListener('click', () => {
+          if (busy) return;
+          inp.value = c.nama;
+          perbaruiSaranNama('edit');
+        });
+        chips.appendChild(chip);
+      }
+      box.append(ttl, chips);
+      container.appendChild(box);
+      return;
+    }
+
+    const excludeKey = (isEdit && editOrigKey && editOrigCount <= 1) ? editOrigKey : null;
+    const { exact, mirip } = cariKandidatNama(rawVal, excludeKey);
+    if (exact) {
+      const box = document.createElement('div');
+      box.className = 'ub-saran-box is-exact';
+      const span = document.createElement('span');
+      span.textContent = `✓ Akan digabung ke kartu ${formatLabelKandidat(exact)}`;
+      box.appendChild(span);
+      if (!isEdit) {
+        const btnGanti = document.createElement('button');
+        btnGanti.type = 'button';
+        btnGanti.className = 'ub-saran-clear';
+        btnGanti.disabled = busy;
+        btnGanti.textContent = 'Ganti';
+        btnGanti.addEventListener('click', () => {
+          if (busy) return;
+          elNama.value = '';
+          prefilledFromCard = false;
+          perbaruiSaranNama('add');
+          elNama.focus();
+        });
+        box.appendChild(btnGanti);
+      }
+      container.appendChild(box);
+      return;
+    }
+
+    if (mirip.length > 0) {
+      const box = document.createElement('div');
+      box.className = 'ub-saran-box is-warn';
+      const ttl = document.createElement('span');
+      ttl.className = 'ub-saran-title';
+      ttl.textContent = '⚠ Mirip dengan nama yang sudah ada (ketuk untuk gabung):';
+      const chips = document.createElement('div');
+      chips.className = 'ub-saran-chips';
+      for (const c of mirip) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'ub-saran-chip is-warn';
+        chip.disabled = busy;
+        chip.textContent = `Pakai: ${formatLabelKandidat(c)}`;
+        chip.addEventListener('click', () => {
+          if (busy) return;
+          inp.value = c.nama;
+          if (!isEdit) prefilledFromCard = true;
+          perbaruiSaranNama(mode);
+          if (!isEdit) elDaftarBarang.querySelector('.inp-barang')?.focus();
+        });
+        chips.appendChild(chip);
+      }
+      box.append(ttl, chips);
+      container.appendChild(box);
+    }
+  }
+
+  async function cariRemoteMirip(rawNama) {
+    if (!hasMoreCards || !boleh) return;
+    const nk = normKey(rawNama);
+    if (nk.length < 2) return;
+    const words = nk.split(' ').filter((w) => w.length >= 3 && !STOP_KATA.has(w));
+    const kataCari = words[0] || nk.split(' ')[0];
+    if (!kataCari || kataCari.length < 2) return;
+    const escaped = kataCari.replace(/[\\%_]/g, '\\$&');
+    try {
+      pastikanDb();
+      const { data, error } = await db
+        .from(TABLE_NAME)
+        .select('nama')
+        .eq('status', 'Belum Lunas')
+        .ilike('nama', `%${escaped}%`)
+        .limit(30);
+      if (error || !Array.isArray(data)) return;
+      for (const r of data) {
+        const nm = titleCase(r?.nama || '');
+        const rk = normKey(nm);
+        if (!rk || cardRefs.has(rk) || remoteNames.has(rk)) continue;
+        remoteNames.set(rk, { key: rk, nama: nm, totalCatatan: null, sisa: null });
+      }
+    } catch (_) {
+      // Abaikan gangguan jaringan pencarian tambahan
+    }
+  }
+
+  function jadwalkanCekRemote(mode, val) {
+    if (!hasMoreCards) return;
+    if (saranTimer) clearTimeout(saranTimer);
+    const ticket = ++saranVersion;
+    saranTimer = setTimeout(async () => {
+      if (mode === 'edit' && (!elModalEdit || !elModalEdit.classList.contains('show'))) return;
+      await cariRemoteMirip(val);
+      if (ticket === saranVersion) perbaruiSaranNama(mode);
+    }, 260);
   }
 
   function wibSekarang() {
@@ -221,7 +624,7 @@
       el.disabled = state;
     });
     if (elNama) elNama.disabled = state;
-    document.querySelectorAll('.modal button, .actions button, .row-r-act button').forEach((b) => {
+    document.querySelectorAll('.modal button, .actions button, .row-r-act button, .btn-add-person, .ub-saran-chip, .ub-saran-clear').forEach((b) => {
       b.disabled = state;
     });
   }
@@ -311,10 +714,20 @@
     head.className = 'item-head';
 
     const left = document.createElement('div');
+    const divNamaRow = document.createElement('div');
+    divNamaRow.className = 'nama-row';
     const divNama = document.createElement('div');
     divNama.className = 'nama';
     divNama.textContent = namaTampil;
-    left.appendChild(divNama);
+    const btnAddPerson = document.createElement('button');
+    btnAddPerson.type = 'button';
+    btnAddPerson.className = 'btn-add-person';
+    btnAddPerson.dataset.key = key;
+    btnAddPerson.disabled = busy;
+    btnAddPerson.textContent = '+ Tambah';
+    btnAddPerson.setAttribute('aria-label', `Tambah hutang untuk ${namaTampil}`);
+    divNamaRow.append(divNama, btnAddPerson);
+    left.appendChild(divNamaRow);
 
     if (daftarBarang) {
       const divBrg = document.createElement('div');
@@ -377,6 +790,7 @@
       rowsEl,
       footEl,
       totalCatatan,
+      sisa,
       namaDisplay: namaTampil
     });
     return itemEl;
@@ -523,6 +937,7 @@
     cardCursor = null;
     cardRefs.clear();
     rincianState.clear();
+    remoteNames.clear();
     setSentinel('hidden');
     tampilkanPesanList('Memuat catatan...');
 
@@ -540,6 +955,7 @@
       elList.replaceChildren();
       if (!page.rows.length) {
         openRiwayat.clear();
+        perbaruiSaranNama('add');
         tampilkanPesanList('Belum ada catatan');
         return;
       }
@@ -551,6 +967,8 @@
 
       setSentinel(hasMoreCards ? 'more' : 'hidden');
       if (hasMoreCards) resetObserver();
+      perbaruiSaranNama('add');
+      if (elModalEdit && elModalEdit.classList.contains('show')) perbaruiSaranNama('edit');
 
       // Buka ulang hanya rincian yang sedang terbuka & tampil di halaman aktif
       let reopened = 0;
@@ -699,17 +1117,32 @@
     }
   }
 
-  function simpan() {
-    if (!boleh || busy) return;
-    const nama = titleCase(elNama.value);
+  function eksekusiSimpan(namaFinal, rows) {
+    const finalRows = rows.map((r) => ({ ...r, nama: namaFinal }));
+    simpanPerubahan(
+      () => db.from(TABLE_NAME).insert(finalRows).select('id'),
+      () => {
+        openRiwayat.add(normKey(namaFinal));
+        elNama.value = '';
+        prefilledFromCard = false;
+        resetFormBarang();
+        perbaruiSaranNama('add');
+        closeModal(true);
+      }
+    );
+  }
+
+  async function simpan() {
+    if (!boleh || busy || checkingMirip) return;
+    const namaInput = titleCase(elNama.value);
     const now = wibSekarang();
 
-    if (!nama) {
+    if (!namaInput) {
       alert('Nama pelanggan wajib diisi');
       elNama.focus();
       return;
     }
-    if (nama.length > MAX_NAMA_LEN) {
+    if (namaInput.length > MAX_NAMA_LEN) {
       alert(`Nama pelanggan maksimal ${MAX_NAMA_LEN} karakter`);
       elNama.focus();
       return;
@@ -744,7 +1177,7 @@
       }
 
       rows.push({
-        nama,
+        nama: namaInput,
         jumlah: bulat2(harga),
         tanggal: now.tanggal,
         jam: now.jam,
@@ -753,21 +1186,39 @@
       });
     }
 
-    simpanPerubahan(
-      () => db.from(TABLE_NAME).insert(rows).select('id'),
-      () => {
-        elNama.value = '';
-        resetFormBarang();
-        closeModal(true);
+    if (hasMoreCards) {
+      checkingMirip = true;
+      if (elBtnSimpan) elBtnSimpan.disabled = true;
+      try {
+        await cariRemoteMirip(namaInput);
+      } finally {
+        checkingMirip = false;
+        if (elBtnSimpan && !busy) elBtnSimpan.disabled = false;
       }
-    );
+    }
+
+    const hasilCari = cariKandidatNama(namaInput, null);
+    if (hasilCari.exact) {
+      eksekusiSimpan(hasilCari.exact.nama, rows);
+      return;
+    }
+    if (hasilCari.mirip.length > 0) {
+      bukaKonfirmasiDobel(namaInput, hasilCari.mirip, (pilihanNama) => {
+        if (!pilihanNama) return;
+        eksekusiSimpan(pilihanNama, rows);
+      });
+      return;
+    }
+    eksekusiSimpan(namaInput, rows);
   }
 
   function lunasSemua(key) {
     if (!boleh || busy) return;
     const ref = cardRefs.get(key);
     const labelNama = ref ? ref.namaDisplay : titleCase(key);
-    if (!confirm(`Lunasi dan hapus permanen semua catatan hutang ${labelNama}?`)) return;
+    const infoJml = ref ? `${ref.totalCatatan} catatan ` : '';
+    const infoSisa = ref ? ` sebesar ${U.formatRp(ref.sisa)}` : '';
+    if (!confirm(`Lunasi dan hapus permanen ${infoJml}hutang ${labelNama}${infoSisa}?`)) return;
 
     simpanPerubahan(
       () => db.rpc('lunas_semua_hutang_orang', { p_norm_key: key }),
@@ -798,24 +1249,61 @@
     const st = rincianState.get(key);
     const item = st ? st.items.get(String(id)) : null;
     if (!item) return;
+    const ref = cardRefs.get(key);
+    editOrigNama = titleCase(item.nama);
+    editOrigKey = normKey(item.nama);
+    editOrigCount = ref ? ref.totalCatatan : 1;
     elEditId.value = item.id;
-    elEditNama.value = titleCase(item.nama);
+    elEditNama.value = editOrigNama;
     elEditJumlah.value = item.jumlah;
     elEditTgl.value = fmtTgl(item.tanggal);
     elEditJam.value = fmtJam(item.jam);
     elEditKet.value = item.ket || '';
     elEditStatus.value = VALID_STATUS.has(item.status) ? item.status : 'Belum Lunas';
+    perbaruiSaranNama('edit');
     elModalEdit.classList.add('show');
+    if (hasMoreCards) jadwalkanCekRemote('edit', editOrigNama);
   }
 
   function tutupEdit() {
     if (elModalEdit) elModalEdit.classList.remove('show');
+    if (saranTimer) { clearTimeout(saranTimer); saranTimer = null; }
+    saranVersion++;
+    editOrigKey = null;
+    editOrigNama = '';
+    editOrigCount = 0;
+    if (elEditSaran) elEditSaran.replaceChildren();
   }
 
-  function simpanEdit() {
-    if (!boleh || busy) return;
+  function eksekusiSimpanEdit(id, namaFinal, jumlah, tanggal, jam, ket, status) {
+    const oldKey = editOrigKey;
+    const oldCount = editOrigCount;
+    simpanPerubahan(
+      async () => {
+        const res = await db
+          .from(TABLE_NAME)
+          .update({ nama: namaFinal, jumlah: bulat2(jumlah), tanggal, jam, ket, status })
+          .eq('id', Number(id))
+          .select('id');
+        if (res.error) return res;
+        if (!Array.isArray(res.data) || res.data.length === 0) {
+          throw new Error('Catatan sudah berubah atau terhapus.');
+        }
+        return res;
+      },
+      () => {
+        const newKey = normKey(namaFinal);
+        if (oldKey && newKey !== oldKey && oldCount <= 1) openRiwayat.delete(oldKey);
+        if (status === 'Belum Lunas' && newKey) openRiwayat.add(newKey);
+        tutupEdit();
+      }
+    );
+  }
+
+  async function simpanEdit() {
+    if (!boleh || busy || checkingMirip) return;
     const id = String(elEditId.value || '').trim();
-    const nama = titleCase(elEditNama.value);
+    const namaInput = titleCase(elEditNama.value);
     const rawJumlah = String(elEditJumlah.value ?? '').trim();
     const jumlah = Number(rawJumlah);
     const tanggal = String(elEditTgl.value || '').trim();
@@ -824,7 +1312,7 @@
     const status = String(elEditStatus.value || '');
 
     if (!/^\d+$/.test(id)) return alert('ID catatan tidak valid');
-    if (!nama || nama.length > MAX_NAMA_LEN) return alert('Nama pelanggan wajib diisi');
+    if (!namaInput || namaInput.length > MAX_NAMA_LEN) return alert('Nama pelanggan wajib diisi');
     if (rawJumlah === '' || !Number.isFinite(jumlah) || jumlah <= 0 || jumlah > MAX_NUMERIC) {
       return alert('Jumlah harus lebih dari 0');
     }
@@ -834,26 +1322,80 @@
     if (ket.length > MAX_KET_LEN) return alert(`Keterangan maksimal ${MAX_KET_LEN} karakter`);
     if (!VALID_STATUS.has(status)) return alert('Status tidak valid');
 
-    simpanPerubahan(
-      async () => {
-        const res = await db
-          .from(TABLE_NAME)
-          .update({ nama, jumlah: bulat2(jumlah), tanggal, jam, ket, status })
-          .eq('id', Number(id))
-          .select('id');
-        if (res.error) return res;
-        if (!Array.isArray(res.data) || res.data.length === 0) {
-          throw new Error('Catatan sudah berubah atau terhapus.');
-        }
-        return res;
-      },
-      tutupEdit
-    );
+    const inputKey = normKey(namaInput);
+    if (editOrigKey && inputKey === editOrigKey) {
+      eksekusiSimpanEdit(id, editOrigNama || namaInput, jumlah, tanggal, jam, ket, status);
+      return;
+    }
+
+    if (hasMoreCards) {
+      checkingMirip = true;
+      if (elBtnEditSave) elBtnEditSave.disabled = true;
+      try {
+        await cariRemoteMirip(namaInput);
+      } finally {
+        checkingMirip = false;
+        if (elBtnEditSave && !busy) elBtnEditSave.disabled = false;
+      }
+    }
+
+    const excludeKey = (editOrigKey && editOrigCount <= 1) ? editOrigKey : null;
+    const hasilCari = cariKandidatNama(namaInput, excludeKey);
+    if (hasilCari.exact) {
+      eksekusiSimpanEdit(id, hasilCari.exact.nama, jumlah, tanggal, jam, ket, status);
+      return;
+    }
+    if (hasilCari.mirip.length > 0) {
+      bukaKonfirmasiDobel(namaInput, hasilCari.mirip, (pilihanNama) => {
+        if (!pilihanNama) return;
+        eksekusiSimpanEdit(id, pilihanNama, jumlah, tanggal, jam, ket, status);
+      });
+      return;
+    }
+    eksekusiSimpanEdit(id, namaInput, jumlah, tanggal, jam, ket, status);
   }
 
   // --- Modal FAB HP ---
+  function formBarangKosong() {
+    const boxes = elDaftarBarang.querySelectorAll('.item-box');
+    if (boxes.length > 1) return false;
+    for (const box of boxes) {
+      if (String(box.querySelector('.inp-barang')?.value || '').trim()) return false;
+      if (String(box.querySelector('.inp-harga')?.value ?? '').trim()) return false;
+    }
+    return true;
+  }
+
+  function tambahUntukOrang(key) {
+    if (!boleh || busy) return;
+    const ref = cardRefs.get(key);
+    if (!ref) return;
+    prefilledFromCard = true;
+    elNama.value = ref.namaDisplay;
+    perbaruiSaranNama('add');
+    if (mqMobile.matches && elPanel) {
+      elPanel.classList.add('ub-modal-open');
+      syncBodyLock();
+      if (elPanelCard) elPanelCard.scrollTop = 0;
+    } else if (elPanel) {
+      try { elPanel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+    }
+    setTimeout(() => {
+      if (mqMobile.matches && (!elPanel || !elPanel.classList.contains('ub-modal-open'))) return;
+      const firstBarang = elDaftarBarang.querySelector('.inp-barang');
+      if (firstBarang) {
+        try { firstBarang.focus({ preventScroll: true }); } catch (_) {}
+      }
+    }, 90);
+  }
+
   function openModal() {
     if (!elPanel || !mqMobile.matches || !boleh) return;
+    if (prefilledFromCard && formBarangKosong()) {
+      elNama.value = '';
+      prefilledFromCard = false;
+    }
+    perbaruiSaranNama('add');
     elPanel.classList.add('ub-modal-open');
     syncBodyLock();
     if (elPanelCard) elPanelCard.scrollTop = 0;
@@ -920,6 +1462,21 @@
     hitungTotalFormHutang();
   });
 
+  elNama.addEventListener('input', () => {
+    prefilledFromCard = false;
+    perbaruiSaranNama('add');
+    jadwalkanCekRemote('add', elNama.value);
+  });
+  elNama.addEventListener('focus', () => perbaruiSaranNama('add'));
+
+  if (elEditNama) {
+    elEditNama.addEventListener('input', () => {
+      perbaruiSaranNama('edit');
+      jadwalkanCekRemote('edit', elEditNama.value);
+    });
+    elEditNama.addEventListener('focus', () => perbaruiSaranNama('edit'));
+  }
+
   elList.addEventListener('click', (e) => {
     const btnMoreCards = e.target.closest('.ub-more-cards-btn');
     if (btnMoreCards) {
@@ -930,6 +1487,12 @@
     if (btnMoreDet) {
       const key = btnMoreDet.dataset.key;
       if (key) muatRincianOrang(key, false);
+      return;
+    }
+    const btnAddPerson = e.target.closest('.btn-add-person');
+    if (btnAddPerson && !btnAddPerson.disabled) {
+      const key = btnAddPerson.dataset.key;
+      if (key) tambahUntukOrang(key);
       return;
     }
     const btnLunas = e.target.closest('.btn-lunas');
@@ -984,8 +1547,15 @@
   }
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (elModalEdit && elModalEdit.classList.contains('show')) tutupEdit();
-    else if (elPanel && elPanel.classList.contains('ub-modal-open')) closeModal(false);
+    if (elKonfModal.classList.contains('show')) {
+      const cb = konfCallback;
+      tutupKonfirmasiDobel();
+      if (cb) cb(null);
+    } else if (elModalEdit && elModalEdit.classList.contains('show')) {
+      tutupEdit();
+    } else if (elPanel && elPanel.classList.contains('ub-modal-open')) {
+      closeModal(false);
+    }
   });
   const onMqChange = () => {
     if (!mqMobile.matches && elPanel && elPanel.classList.contains('ub-modal-open')) {
@@ -1002,9 +1572,17 @@
     pantauAdmin(async (allowed) => {
       boleh = allowed;
       loadVersion++;
+      saranVersion++;
+      if (saranTimer) { clearTimeout(saranTimer); saranTimer = null; }
       openRiwayat.clear();
       cardRefs.clear();
       rincianState.clear();
+      remoteNames.clear();
+      prefilledFromCard = false;
+      editOrigKey = null;
+      editOrigNama = '';
+      editOrigCount = 0;
+      tutupKonfirmasiDobel();
       setAksesNote(allowed);
       if (elGateChecking) elGateChecking.style.display = 'none';
       if (elGateForm) elGateForm.style.display = 'block';
@@ -1017,6 +1595,8 @@
         totalHutang = 0;
         updateRingkasanDOM();
         setSentinel('hidden');
+        perbaruiSaranNama('add');
+        perbaruiSaranNama('edit');
         tampilkanPesanList('Silakan login sebagai admin.');
       }
     }, (err) => alert(err && err.message ? err.message : 'Gagal memeriksa sesi admin.'));
