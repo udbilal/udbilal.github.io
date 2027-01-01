@@ -104,14 +104,14 @@
         }
 
         #ub-desktop-sidebar {
-          position: absolute;
+          position: fixed;
           top: 0;
           left: 0;
-          bottom: 32px;
           width: 240px;
+          height: 100vh;
+          height: 100dvh;
           background: #ffffff;
           border-right: 1px solid #e5e7eb;
-          border-bottom: 1px solid #e5e7eb;
           display: flex;
           flex-direction: column;
           overflow-y: auto;
@@ -283,11 +283,24 @@
 
         #ub-desktop-sidebar .ub-ds-btn-pass {
           color: #374151;
+          margin-bottom: 20px;
         }
 
         #ub-desktop-sidebar .ub-ds-logout {
           color: #dc2626;
           margin-top: auto;
+          position: relative;
+        }
+
+        #ub-desktop-sidebar .ub-ds-logout::before {
+          content: "";
+          position: absolute;
+          top: -12px;
+          left: -12px;
+          right: -12px;
+          height: 1px;
+          background: #e5e7eb;
+          pointer-events: none;
         }
 
         #ub-desktop-sidebar .ub-ds-logout:hover {
