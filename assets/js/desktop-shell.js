@@ -237,7 +237,7 @@
 
         #ub-desktop-sidebar .ub-ds-foot {
           padding: 12px;
-          border-top: 1px solid #f3f4f6;
+          border-top: 1px solid #e5e7eb;
           display: flex;
           flex-direction: column;
           gap: 4px;
@@ -936,9 +936,9 @@
     const nav = document.createElement('nav');
     nav.className = 'ub-ds-nav';
     const links = [
-      { key: 'dashboard', href: 'dashboard.html', label: 'Beranda / Barang', icon: ICONS.dashboard },
-      { key: 'hutang', href: 'hutang.html', label: 'Catatan Hutang', icon: ICONS.hutang },
-      { key: 'terjual', href: 'terjual.html', label: 'Catatan Penjualan', icon: ICONS.terjual },
+      { key: 'dashboard', href: 'dashboard.html', label: 'Beranda', icon: ICONS.dashboard },
+      { key: 'terjual', href: 'terjual.html', label: 'Penjualan', icon: ICONS.terjual },
+      { key: 'hutang', href: 'hutang.html', label: 'Hutang', icon: ICONS.hutang },
       { key: 'katalog', href: 'index.html', label: 'Lihat Katalog', icon: ICONS.katalog, external: true }
     ];
 

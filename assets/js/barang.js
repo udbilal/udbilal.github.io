@@ -242,6 +242,31 @@
       return row;
     };
 
+    const buatTombolMenu = (id, nama, cls) => {
+      const btnMenu = document.createElement('button');
+      btnMenu.type = 'button';
+      btnMenu.dataset.ubMenu = '1';
+      btnMenu.dataset.id = id;
+      btnMenu.setAttribute('aria-label', 'Menu aksi ' + (nama || 'barang'));
+      btnMenu.setAttribute('aria-haspopup', 'menu');
+      btnMenu.setAttribute('aria-expanded', 'false');
+      btnMenu.className = cls;
+
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('class', 'w-5 h-5');
+      svg.setAttribute('fill', 'currentColor');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      for (const cy of ['5', '12', '19']) {
+        const c = document.createElementNS(SVG_NS, 'circle');
+        c.setAttribute('cx', '12');
+        c.setAttribute('cy', cy);
+        c.setAttribute('r', '1.8');
+        svg.appendChild(c);
+      }
+      btnMenu.appendChild(svg);
+      return btnMenu;
+    };
+
     batch.forEach((item) => {
       const untung = item.jual - item.modal;
       const tglText = formatTglUpdate(item.tanggal_update);
@@ -271,20 +296,14 @@
       tdUntung.textContent = formatRp(untung);
 
       const tdAksi = document.createElement('td');
-      tdAksi.className = 'px-5 py-3.5 text-right whitespace-nowrap space-x-1.5';
-      const btnEdit = document.createElement('button');
-      btnEdit.type = 'button';
-      btnEdit.dataset.action = 'edit';
-      btnEdit.dataset.id = item.id;
-      btnEdit.className = 'px-2.5 py-1.5 text-xs font-medium rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100';
-      btnEdit.textContent = 'Edit';
-      const btnDel = document.createElement('button');
-      btnDel.type = 'button';
-      btnDel.dataset.action = 'delete';
-      btnDel.dataset.id = item.id;
-      btnDel.className = 'px-2.5 py-1.5 text-xs font-medium rounded-lg bg-red-50 text-red-600 hover:bg-red-100';
-      btnDel.textContent = 'Hapus';
-      tdAksi.append(btnEdit, btnDel);
+      tdAksi.className = 'px-5 py-3.5 text-right whitespace-nowrap';
+      tdAksi.appendChild(
+        buatTombolMenu(
+          item.id,
+          item.nama,
+          'inline-flex items-center justify-center p-2 -mr-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-800 active:bg-gray-200 transition'
+        )
+      );
 
       tr.append(tdNama, tdModal, tdJual, tdUntung, tdAksi);
       fragDesktop.appendChild(tr);
@@ -312,28 +331,13 @@
 
       const menuWrap = document.createElement('div');
       menuWrap.className = 'shrink-0';
-      const btnMenu = document.createElement('button');
-      btnMenu.type = 'button';
-      btnMenu.dataset.ubMenu = '1';
-      btnMenu.dataset.id = item.id;
-      btnMenu.setAttribute('aria-label', 'Menu aksi');
-      btnMenu.setAttribute('aria-haspopup', 'menu');
-      btnMenu.setAttribute('aria-expanded', 'false');
-      btnMenu.className = 'p-2 -mr-1.5 -mt-1 rounded-lg text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition';
-
-      const svg = document.createElementNS(SVG_NS, 'svg');
-      svg.setAttribute('class', 'w-5 h-5');
-      svg.setAttribute('fill', 'currentColor');
-      svg.setAttribute('viewBox', '0 0 24 24');
-      for (const cy of ['5', '12', '19']) {
-        const c = document.createElementNS(SVG_NS, 'circle');
-        c.setAttribute('cx', '12');
-        c.setAttribute('cy', cy);
-        c.setAttribute('r', '1.8');
-        svg.appendChild(c);
-      }
-      btnMenu.appendChild(svg);
-      menuWrap.appendChild(btnMenu);
+      menuWrap.appendChild(
+        buatTombolMenu(
+          item.id,
+          item.nama,
+          'p-2 -mr-1.5 -mt-1 rounded-lg text-gray-500 hover:bg-gray-100 active:bg-gray-200 transition'
+        )
+      );
 
       card.append(infoWrap, menuWrap);
       fragMobile.appendChild(card);
@@ -564,7 +568,7 @@
     const menuW = mobileItemMenu.offsetWidth || 144;
     const menuH = mobileItemMenu.offsetHeight || 96;
     const vw = window.innerWidth;
-    const safeBottom = window.innerHeight - 72;
+    const safeBottom = window.innerWidth >= 768 ? window.innerHeight - 12 : window.innerHeight - 72;
 
     const left = Math.max(8, Math.min(r.right - menuW, vw - menuW - 8));
     let top = r.bottom + 4;
@@ -579,14 +583,16 @@
     btn.setAttribute('aria-expanded', 'true');
   }
 
-  if (listMobile && mobileItemMenu) {
-    listMobile.addEventListener('click', (e) => {
+  if ((listMobile || tbodyDesktop) && mobileItemMenu) {
+    const onMenuTrigger = (e) => {
       const btn = e.target.closest('button[data-ub-menu]');
       if (!btn) return;
       e.preventDefault();
       e.stopPropagation();
       openMobileItemMenu(btn);
-    }, true);
+    };
+    if (listMobile) listMobile.addEventListener('click', onMenuTrigger, true);
+    if (tbodyDesktop) tbodyDesktop.addEventListener('click', onMenuTrigger, true);
 
     mobileItemMenu.addEventListener('click', (e) => {
       const actionBtn = e.target.closest('button[data-action]');
